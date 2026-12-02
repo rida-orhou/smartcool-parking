@@ -1,0 +1,1112 @@
+[
+    {
+        "id": "9fa281bf85e3105b",
+        "type": "tab",
+        "label": "Flux 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "aa64609f228c0ed6",
+        "type": "mqtt-broker",
+        "name": "mosquitto-local",
+        "broker": "localhost",
+        "port": "8883",
+        "tls": "bb16155f6e2c8daa",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "b8305e25986a04ee",
+        "type": "MySQLdatabase",
+        "name": "mysql",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "smartcool",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "e0568933f38d3985",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "8a7fd1dd65fc1416",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "04eac20fce4c8ac1",
+        "type": "ui-page",
+        "name": "SmartCool",
+        "ui": "e0568933f38d3985",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "8a7fd1dd65fc1416",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "cea2438aaabfc06d",
+        "type": "ui-group",
+        "name": "Parking",
+        "page": "04eac20fce4c8ac1",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "bb16155f6e2c8daa",
+        "type": "tls-config",
+        "name": "",
+        "certType": "files",
+        "cert": "",
+        "key": "",
+        "p12": "",
+        "p12name": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "ca.crt",
+        "servername": "localhost",
+        "verifyservercert": true,
+        "alpnprotocol": "",
+        "certEnv": "",
+        "keyEnv": "",
+        "caEnv": ""
+    },
+    {
+        "id": "179f776d420d408b",
+        "type": "inject",
+        "z": "9fa281bf85e3105b",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 70,
+        "y": 180,
+        "wires": [
+            [
+                "c9c4d8fd0fbf2548"
+            ]
+        ]
+    },
+    {
+        "id": "c9c4d8fd0fbf2548",
+        "type": "debug",
+        "z": "9fa281bf85e3105b",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 340,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "809650518eebfd91",
+        "type": "mqtt in",
+        "z": "9fa281bf85e3105b",
+        "name": "",
+        "topic": "parking/#",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "aa64609f228c0ed6",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 460,
+        "y": 140,
+        "wires": [
+            [
+                "c9c4d8fd0fbf2548",
+                "e4a38c2e4c747ea2",
+                "7af968cbeb6b1689",
+                "2c95213b22e3f3cb",
+                "b4f1e0a1c2d3e401"
+            ]
+        ]
+    },
+    {
+        "id": "e4a38c2e4c747ea2",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "SQL occupation",
+        "func": "const m = msg.topic.match(/^parking\\/place(\\d)\\/etat$/);\nif (!m) return null;                      // ignorer les autres topics\nmsg.topic = \"INSERT INTO occupation (place, etat) VALUES (?, ?)\";\nmsg.payload = [parseInt(m[1]), msg.payload.etat];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
+        "y": 300,
+        "wires": [
+            [
+                "358029516b79f7ec"
+            ]
+        ]
+    },
+    {
+        "id": "358029516b79f7ec",
+        "type": "mysql",
+        "z": "9fa281bf85e3105b",
+        "mydb": "b8305e25986a04ee",
+        "name": "mysql",
+        "x": 750,
+        "y": 160,
+        "wires": [
+            [
+                "eb771f4d08c7b722"
+            ]
+        ]
+    },
+    {
+        "id": "eb771f4d08c7b722",
+        "type": "debug",
+        "z": "9fa281bf85e3105b",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "7af968cbeb6b1689",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "SQL temperature",
+        "func": "if (msg.topic !== \"parking/zone1/temperature\") return null;   // ignorer les autres topics\nconst t = msg.payload.temperature;\nconst h = msg.payload.humidite;\nif (typeof t !== \"number\") return null;                  // ignorer les valeurs invalides\nmsg.topic = \"INSERT INTO temperature (valeur, humidite) VALUES (?, ?)\";\nmsg.payload = [t, h];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 420,
+        "wires": [
+            [
+                "358029516b79f7ec"
+            ]
+        ]
+    },
+    {
+        "id": "2c95213b22e3f3cb",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Règles",
+        "func": "// ===== Règles SmartCool (zone 1 = places 1 a 3) =====\n// R1 entree + places libres -> ouvrir | R2 complet -> barriere fermee + alerte\n// R3 T > 28 et remplissage >= 60 % -> ventilation ON | R4 T >= 35 -> ON (critique)\n// R5 T < 26 -> OFF (hysteresis) | R6 mode manuel -> pas de commande automatique\nconst SEUIL_ON = 28, SEUIL_OFF = 26, SEUIL_CRIT = 35, TAUX_MIN = 60;\n\nlet places = flow.get('places') || [false, false, false];\nlet temp = flow.get('temp');\nlet hum = flow.get('hum');                 // undefined au debut\nlet vent = flow.get('vent') || false;\nconst auto = flow.get('auto') !== false;       // mode automatique par defaut\n\nlet cmdBarriere = null, cmdVent = null, evenement = null;\nconst SQL_EVT = \"INSERT INTO evenements (type, detail) VALUES (?, ?)\";\n\n// 1) Mise a jour de l'etat selon le message recu\nconst mt = msg.topic.match(/^parking\\/place(\\d)\\/etat$/);\nif (mt) {\n    const i = parseInt(mt[1]) - 1;\n    if (msg.payload && msg.payload.etat && i >= 0 && i < places.length) {\n        places[i] = (msg.payload.etat === 'occupee');\n        flow.set('places', places);\n    }\n} else if (msg.topic === 'parking/zone1/temperature') {\n    if (msg.payload && typeof msg.payload.temperature === 'number') {\n        temp = msg.payload.temperature;\n        flow.set('temp', temp);\n        if (typeof msg.payload.humidite === 'number') { hum = msg.payload.humidite; flow.set('hum', hum); }\n    }\n} else if (msg.topic !== 'parking/entree/detection') {\n    return null;                                  // ignorer les autres topics\n}\n\n// 2) Calculs\nconst occupees = places.filter(p => p).length;\nconst libres = places.length - occupees;\nconst taux = Math.round(100 * occupees / places.length);\nconst complet = (libres === 0);\nconst devientComplet = complet && !flow.get('complet');   // alerte une seule fois\nflow.set('complet', complet);\n\n// 3) Barriere (R1, R2)\nif (msg.topic === 'parking/entree/detection') {\n    if (libres > 0) {\n        cmdBarriere = { topic: 'parking/barriere/commande', payload: 'ouvrir' };\n        evenement = { topic: SQL_EVT, payload: ['barriere', 'ouverture, places libres : ' + libres] };\n    } else {\n        evenement = { topic: SQL_EVT, payload: ['alerte', 'parking complet, barriere fermee'] };\n    }\n}\n\n// 4) Ventilation (R3 a R6) avec hysteresis\nlet nouveau = vent;\nif (temp !== undefined) {\n    if (temp >= SEUIL_CRIT || (temp > SEUIL_ON && taux >= TAUX_MIN)) nouveau = true;\n    else if (temp < SEUIL_OFF) nouveau = false;\n}\nif (auto && nouveau !== vent) {\n    vent = nouveau;\n    flow.set('vent', vent);\n    cmdVent = { topic: 'parking/zone1/ventilation', payload: vent ? 'on' : 'off' };\n    evenement = { topic: SQL_EVT, payload: ['ventilateur', (vent ? 'ON' : 'OFF') + ' (T=' + temp + ', remplissage=' + taux + '%)'] };\n}\n\n// 5) Sorties : [stats, commande barriere, commande ventilateur, evenement SQL]\nconst stats = { payload: { libres, occupees, taux, temp, hum, complet, devientComplet, vent, critique: (temp >= SEUIL_CRIT) } };\nreturn [stats, cmdBarriere, cmdVent, evenement];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 700,
+        "y": 500,
+        "wires": [
+            [
+                "9c2b2023a04529f0",
+                "e19342ab8b27932e"
+            ],
+            [
+                "37829016cbbcf733"
+            ],
+            [
+                "37829016cbbcf733"
+            ],
+            [
+                "358029516b79f7ec"
+            ]
+        ]
+    },
+    {
+        "id": "9c2b2023a04529f0",
+        "type": "debug",
+        "z": "9fa281bf85e3105b",
+        "name": "debug stats",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 930,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "37829016cbbcf733",
+        "type": "mqtt out",
+        "z": "9fa281bf85e3105b",
+        "name": "commandes",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "aa64609f228c0ed6",
+        "x": 1010,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "e19342ab8b27932e",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Dispatch dashboard",
+        "func": "const s = msg.payload;\nreturn [\n    { payload: s.libres },\n    { payload: s.taux },\n    (typeof s.temp === 'number') ? { payload: s.temp, topic: 'Température' } : null,\n    { payload: s.complet ? 'PARKING COMPLET' : 'Places disponibles : ' + s.libres },\n    { payload: s.vent ? 'ON' : 'OFF' },\n    s.critique ? { payload: 'ALERTE : température critique ' + s.temp + ' °C' } : null,\n    (typeof s.hum === 'number') ? { payload: s.hum + ' %' } : null,\n    s.devientComplet ? { payload: 'PARKING COMPLET : barrière fermée' } : null\n];",
+        "outputs": 8,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 800,
+        "wires": [
+            [
+                "7560f2f2db411c3c"
+            ],
+            [
+                "78ba6ffc7fa95b31"
+            ],
+            [
+                "1aa5f3b7625102a6"
+            ],
+            [
+                "1e70e5599307aac0"
+            ],
+            [
+                "37f7299305e7e3da"
+            ],
+            [
+                "572e12d85dba3ca5"
+            ],
+            [
+                "c7a1d2e3f4a5b601"
+            ],
+            [
+                "572e12d85dba3ca5"
+            ]
+        ]
+    },
+    {
+        "id": "7560f2f2db411c3c",
+        "type": "ui-gauge",
+        "z": "9fa281bf85e3105b",
+        "name": "Places libres",
+        "group": "cea2438aaabfc06d",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Places libres",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "places",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "3",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 670,
+        "y": 840,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "78ba6ffc7fa95b31",
+        "type": "ui-gauge",
+        "z": "9fa281bf85e3105b",
+        "name": "Taux remplissage",
+        "group": "cea2438aaabfc06d",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Taux de remplissage",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "40",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "70",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 690,
+        "y": 880,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1aa5f3b7625102a6",
+        "type": "ui-chart",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "name": "Courbe température",
+        "label": "Température",
+        "order": 6,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "50",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 24,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 700,
+        "y": 920,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1e70e5599307aac0",
+        "type": "ui-text",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Etat parking",
+        "label": "Etat du parking",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 670,
+        "y": 960,
+        "wires": []
+    },
+    {
+        "id": "37f7299305e7e3da",
+        "type": "ui-text",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "order": 8,
+        "width": 0,
+        "height": 0,
+        "name": "Etat ventilateur",
+        "label": "Ventilateur",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 680,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "572e12d85dba3ca5",
+        "type": "ui-notification",
+        "z": "9fa281bf85e3105b",
+        "ui": "e0568933f38d3985",
+        "position": "top right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "3",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "Alerte",
+        "x": 650,
+        "y": 1040,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f3f04b116067f5de",
+        "type": "ui-button",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "name": "Ouvrir barriere",
+        "label": "Ouvrir la barrière",
+        "order": 12,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "ouvrir",
+        "payloadType": "str",
+        "topic": "parking/barriere/commande",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 920,
+        "y": 1040,
+        "wires": [
+            [
+                "37829016cbbcf733"
+            ]
+        ]
+    },
+    {
+        "id": "3b3ddf546118fdb7",
+        "type": "ui-switch",
+        "z": "9fa281bf85e3105b",
+        "name": "Mode manuel",
+        "label": "Mode manuel",
+        "group": "cea2438aaabfc06d",
+        "order": 9,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "decouple": false,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 1440,
+        "y": 480,
+        "wires": [
+            [
+                "f9345501b98f4f59"
+            ]
+        ]
+    },
+    {
+        "id": "0ad61a5d228a6677",
+        "type": "ui-button",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "name": "Ventilateur ON",
+        "label": "Ventilateur ON",
+        "order": 10,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "on",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 1000,
+        "y": 40,
+        "wires": [
+            [
+                "5a28636b1e2c6859"
+            ]
+        ]
+    },
+    {
+        "id": "19f28eb2c79730f2",
+        "type": "ui-button",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "name": "Ventilateur OFF",
+        "label": "Ventilateur OFF",
+        "order": 11,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "off",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 1000,
+        "y": 80,
+        "wires": [
+            [
+                "5a28636b1e2c6859"
+            ]
+        ]
+    },
+    {
+        "id": "5a28636b1e2c6859",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Commande ventilateur",
+        "func": "if (flow.get('auto') !== false) return null;     // ignorer en mode automatique\nconst on = (msg.payload === 'on');\nflow.set('vent', on);\nreturn { topic: 'parking/zone1/ventilation', payload: on ? 'on' : 'off' };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 140,
+        "wires": [
+            [
+                "37829016cbbcf733"
+            ]
+        ]
+    },
+    {
+        "id": "f9345501b98f4f59",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Mode",
+        "func": "flow.set('auto', msg.payload !== true);   // switch ON => manuel => auto = false\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1670,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6963885036cfafbc",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Requete historique",
+        "func": "msg.topic = \"SELECT type, detail, DATE_FORMAT(horodatage, '%d/%m/%Y %H:%i:%s') AS horodatage FROM evenements ORDER BY id DESC LIMIT 10\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1410,
+        "y": 700,
+        "wires": [
+            [
+                "5b94d7fd6971a647"
+            ]
+        ]
+    },
+    {
+        "id": "035f452781ad3bd6",
+        "type": "ui-table",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "name": "Historique evenements",
+        "label": "Historique evenements",
+        "order": 13,
+        "width": 0,
+        "height": 0,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1720,
+        "y": 820,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3153e9ccaad922a1",
+        "type": "inject",
+        "z": "9fa281bf85e3105b",
+        "name": "Rafraichir historique",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "10",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1180,
+        "y": 660,
+        "wires": [
+            [
+                "6963885036cfafbc"
+            ]
+        ]
+    },
+    {
+        "id": "5b94d7fd6971a647",
+        "type": "mysql",
+        "z": "9fa281bf85e3105b",
+        "mydb": "b8305e25986a04ee",
+        "name": "mysql historique",
+        "x": 1600,
+        "y": 740,
+        "wires": [
+            [
+                "035f452781ad3bd6"
+            ]
+        ]
+    },
+    {
+        "id": "1c199a797ddf5be8",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-mysql": "3.0.3",
+            "@flowfuse/node-red-dashboard": "1.36.1"
+        }
+    },
+    {
+        "id": "b4f1e0a1c2d3e401",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Etat barriere",
+        "func": "if (msg.topic !== 'parking/barriere/etat') return null;\nmsg.payload = (msg.payload === 'ouverte') ? 'OUVERTE' : 'FERMEE';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
+        "y": 620,
+        "wires": [
+            [
+                "b4f1e0a1c2d3e402"
+            ]
+        ]
+    },
+    {
+        "id": "b4f1e0a1c2d3e402",
+        "type": "ui-text",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "name": "Etat barriere",
+        "label": "Barrière",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 900,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "c7a1d2e3f4a5b601",
+        "type": "ui-text",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "order": 5,
+        "width": 0,
+        "height": 0,
+        "name": "Humidite",
+        "label": "Humidité",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 670,
+        "y": 1080,
+        "wires": []
+    },
+    {
+        "id": "d1a0b0c0e0f00001",
+        "type": "inject",
+        "z": "9fa281bf85e3105b",
+        "name": "Prevision (1 min)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1180,
+        "y": 900,
+        "wires": [
+            [
+                "d1a0b0c0e0f00002"
+            ]
+        ]
+    },
+    {
+        "id": "d1a0b0c0e0f00002",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Requete prevision",
+        "func": "msg.topic = \"SELECT valeur, UNIX_TIMESTAMP(horodatage) AS t FROM temperature WHERE horodatage > NOW() - INTERVAL 2 HOUR ORDER BY id\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1400,
+        "y": 900,
+        "wires": [
+            [
+                "d1a0b0c0e0f00003"
+            ]
+        ]
+    },
+    {
+        "id": "d1a0b0c0e0f00003",
+        "type": "mysql",
+        "z": "9fa281bf85e3105b",
+        "mydb": "b8305e25986a04ee",
+        "name": "mysql prevision",
+        "x": 1600,
+        "y": 900,
+        "wires": [
+            [
+                "d1a0b0c0e0f00004"
+            ]
+        ]
+    },
+    {
+        "id": "d1a0b0c0e0f00004",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Prevision temperature",
+        "func": "// Bonus : regression lineaire sur les mesures des 2 dernieres heures,\n// extrapolee a +30 min. Il faut au moins 5 mesures.\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (rows.length < 5) return { payload: 'pas assez de mesures' };\nconst t0 = rows[0].t;\nconst xs = rows.map(r => (r.t - t0) / 60);          // minutes\nconst ys = rows.map(r => Number(r.valeur));\nconst n = xs.length;\nconst mx = xs.reduce((s, v) => s + v, 0) / n;\nconst my = ys.reduce((s, v) => s + v, 0) / n;\nlet num = 0, den = 0;\nfor (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }\nconst pente = den ? num / den : 0;                  // degres par minute\nconst xFutur = xs[n - 1] + 30;\nconst prevu = my + pente * (xFutur - mx);\nconst tendance = pente > 0.01 ? 'en hausse' : (pente < -0.01 ? 'en baisse' : 'stable');\nflow.set('prevision', prevu);\nreturn { payload: prevu.toFixed(1) + ' °C (' + tendance + ')' };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1820,
+        "y": 900,
+        "wires": [
+            [
+                "d1a0b0c0e0f00005"
+            ]
+        ]
+    },
+    {
+        "id": "d1a0b0c0e0f00005",
+        "type": "ui-text",
+        "z": "9fa281bf85e3105b",
+        "group": "cea2438aaabfc06d",
+        "order": 7,
+        "width": 0,
+        "height": 0,
+        "name": "Prevision",
+        "label": "Prévision T (+30 min)",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 2040,
+        "y": 900,
+        "wires": []
+    }
+]
