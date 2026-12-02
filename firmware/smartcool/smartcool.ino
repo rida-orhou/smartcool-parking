@@ -126,6 +126,11 @@ void setup() {
 
   connecterWifi();
 #if MQTT_TLS
+  // Heure par NTP : necessaire pour verifier la date de validite du certificat
+  configTime(0, 0, "pool.ntp.org", "time.google.com");
+  Serial.print("Heure NTP");
+  for (int i = 0; i < 20 && time(nullptr) < 1700000000; i++) { delay(500); Serial.print("."); }
+  Serial.println(time(nullptr) > 1700000000 ? " OK" : " echec (pas d'Internet ?)");
   net.setCACert(MQTT_CA_CERT);
 #endif
   mqtt.setServer(MQTT_HOST, MQTT_PORT);

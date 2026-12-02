@@ -10,7 +10,7 @@ Commande : `node node-red/test-regles.js` (execute le code des fonctions Node-RE
 |---|---|---|---|
 | L1 | T = 29 °C, parking vide | Pas de ventilation (R3 exige >= 60 %) | ✅ |
 | L2 | T = 29 °C, 2 places sur 3 occupees | Ventilation ON (R3) | ✅ |
-| L3 | T redescend a 27 °C | Ventilation reste ON (hysteresis) | ✅ |
+| L3 | T redescend a 27 °C | Ventilation reste ON (R6, hysteresis) | ✅ |
 | L4 | T = 25,5 °C | Ventilation OFF (R5) | ✅ |
 | L5 | Vehicule a l'entree, 1 place libre | Barriere ouverte (R1) | ✅ |
 | L6 | 3e place occupee | Notification « PARKING COMPLET » | ✅ |
@@ -18,7 +18,7 @@ Commande : `node node-red/test-regles.js` (execute le code des fonctions Node-RE
 | L8 | Humidite recue | Affichee en % | ✅ |
 | L9 | Vehicule a l'entree, parking complet | Barriere fermee + evenement « alerte » (R2) | ✅ |
 | L10 | T = 36 °C, 2 places occupees | Ventilation ON + alerte critique (R4) | ✅ |
-| L11 | Mode manuel, T = 20 °C | Aucune commande automatique (R6) | ✅ |
+| L11 | Mode manuel, T = 20 °C | Aucune commande automatique (mode manuel) | ✅ |
 | L12 | Mode manuel, bouton OFF | Commande `off` sur `parking/zone1/ventilation` | ✅ |
 | L13 | Mode auto, bouton ON | Bouton ignore | ✅ |
 | L14 | 20 mesures en hausse de 0,02 °C/min | Prevision 27,5 °C « en hausse » | ✅ |

@@ -69,8 +69,10 @@ La zone 1 regroupe les places 1 a 3 (un DHT22 et un ventilateur). Une zone 2 s'a
 | R2 | `places_libres = 0` | La barriere reste fermee, alerte « PARKING COMPLET » |
 | R3 | `T > 28 °C` et remplissage >= 60 % (au moins 2 places sur 3) | Ventilation de la zone ON |
 | R4 | `T >= 35 °C` | Ventilation ON quelle que soit l'occupation, alerte « temperature critique » |
-| R5 | `T < 26 °C` | Ventilation OFF (hysteresis de 2 °C : pas de marche/arret en boucle entre 26 et 28 °C) |
-| R6 | Mode manuel active sur le dashboard | Les regles de ventilation sont suspendues, commande par les boutons |
+| R5 | `T < 26 °C` | Ventilation OFF |
+| R6 | `26 °C <= T <= 28 °C` | Aucun changement (zone d'hysteresis) |
+
+**Mode manuel** : un interrupteur du dashboard suspend les regles de ventilation ; les boutons commandent alors le ventilateur.
 
 Chaque decision est enregistree dans la table `evenements` et affichee dans l'historique du dashboard.
 Les regles sont testees sans materiel par `node node-red/test-regles.js` (15 scenarios).
