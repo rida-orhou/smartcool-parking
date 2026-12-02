@@ -1,0 +1,11 @@
+# Mots de passe et identifiants : NE JAMAIS publier
+secrets.h
+flows_cred.json
+.env
+settings.js
+
+# Fichiers temporaires
+*.bak
+*.tmp
+.vscode/
+node_modules/
