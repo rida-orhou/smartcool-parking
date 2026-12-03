@@ -3,6 +3,8 @@
 Projet de fin de module IoT, Faculte des Sciences Semlalia (Universite Cadi Ayyad, Marrakech),
 Licence SI (SINFO) 3eme annee, A.U. 2026/2027.
 
+Depot : https://github.com/rida-orhou/smartcool-parking
+
 **Equipe** : Rida ORHOU (chef de projet, application), Mohamed Adam EZERRAH (perception),
 Abdelmajid OUAMI (passerelle / reseau), Marouane YAHIA (traitement).
 
