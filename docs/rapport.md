@@ -434,7 +434,7 @@ Ce projet nous a appris à relier plusieurs outils (Arduino, MQTT, Node-RED, MyS
 ## 12.1 Dépôt du code
 Le code source complet (programme de l'ESP32, flux Node-RED, script SQL, configuration de Mosquitto, tests, README) est disponible ici :
 
-@todo Lien du dépôt GitHub à ajouter.
+**https://github.com/rida-orhou/smartcool-parking**
 
 ## 12.2 Références
 - Documentation de Mosquitto : https://mosquitto.org
