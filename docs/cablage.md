@@ -1,5 +1,9 @@
 # Cablage et premier test du materiel
 
+![Schema de cablage](schema-cablage.png)
+
+Version vectorielle (zoom sans perte) : [schema-cablage.svg](schema-cablage.svg).
+
 ## Broches ESP32 (telles que dans `firmware/smartcool/smartcool.ino`)
 
 | Composant | Broche composant | ESP32 | Remarque |
@@ -10,16 +14,19 @@
 | HC-SR04 (x3) | VCC / GND | 5V (VIN) / GND | alimentes en 5 V |
 | LED rouges 1-2-3 | anode (+220 Ω) | GPIO 13 / 14 / 27 | cathode a GND |
 | LED vertes 1-2-3 | anode (+220 Ω) | GPIO 26 / 25 / 33 | cathode a GND |
-| DHT22 | DATA | GPIO 4 | VCC 3.3V, pull-up 10 kΩ si capteur nu (deja sur module) |
-| Servo SG90 (barriere) | signal (orange) | GPIO 23 | rouge 5V, marron GND |
+| DHT22 | DATA | GPIO 4 | VCC 3.3V ; capteur nu : pull-up ~5 kΩ (5 × 1 kΩ en serie) vers 3.3V |
+| Servo SG90 (barriere) | signal (orange) | GPIO 23 | rouge 5V, marron GND, condensateur 470 µF entre 5V et GND |
 | Relais ventilateur | IN | GPIO 16 | VCC 5V ; ventilateur sur COM / NO |
-| Capteur IR entree | OUT | GPIO 36 (VP) | actif a l'etat bas |
+| Capteur IR FC-51 | OUT | GPIO 36 (VP) | **VCC en 3.3V** (sinon la sortie envoie 5 V) ; actif a l'etat bas |
 
 **Diviseur ECHO** (le HC-SR04 sort 5 V, l'ESP32 accepte 3.3 V max) :
-`ECHO ── 1 kΩ ──┬── GPIO ESP32` puis `┴── 2 kΩ ── GND`.
+`ECHO ── 1 kΩ ──┬── GPIO ESP32` puis `└── 1 kΩ ── 1 kΩ ── GND` (deux 1 kΩ en serie = 2 kΩ).
 
 **Masse commune** : tous les GND (ESP32, capteurs, servo, relais) relies ensemble.
-Si le servo fait redemarrer l'ESP32, l'alimenter par une source 5 V separee (GND commun).
+Condensateur 470 µF pres du servo (patte longue au 5 V, bande blanche au GND) pour eviter que l'ESP32 redemarre.
+
+**Breadboard** : l'ESP32 DevKit V1 est large ; le laisser hors de la breadboard et le relier avec les cables
+male-femelle. Sur la MB102, les rails d'alimentation sont souvent coupes au milieu : relier les deux moities.
 
 ## Checklist du premier test
 
