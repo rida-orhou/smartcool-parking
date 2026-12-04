@@ -4,6 +4,12 @@
 
 Version vectorielle (zoom sans perte) : [schema-cablage.svg](schema-cablage.svg).
 
+## Vue breadboard (fil par fil)
+
+![Montage sur breadboard](montage-breadboard.png)
+
+Version vectorielle : [montage-breadboard.svg](montage-breadboard.svg).
+
 ## Broches ESP32 (telles que dans `firmware/smartcool/smartcool.ino`)
 
 | Composant | Broche composant | ESP32 | Remarque |
