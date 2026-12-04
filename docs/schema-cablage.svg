@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2180" height="1320" viewBox="0 0 2180 1320"><rect width="100%" height="100%" fill="#ffffff"/>
+<text x="1090" y="42" font-size="30" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">SmartCool Parking : schéma de câblage ESP32 DevKit V1 (30 broches)</text>
+<text x="1090" y="72" font-size="17" fill="#555" font-weight="normal" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Débrancher l'USB avant de modifier un fil · Toutes les masses (GND) reliées ensemble · Carte à 38 broches : suivre les noms imprimés (D34, D23...), pas la position</text>
+<rect x="910" y="120" width="320" height="840" rx="14" fill="#2b2b2b" stroke="#000" stroke-width="2"/>
+<rect x="1000" y="130" width="140" height="40" rx="4" fill="#c9c9c9" stroke="#888" stroke-width="2"/>
+<text x="1070" y="156" font-size="15" fill="#222" font-weight="normal" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">antenne</text>
+<text x="1070" y="530" font-size="34" fill="#fff" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">ESP32</text>
+<text x="1070" y="562" font-size="20" fill="#ddd" font-weight="normal" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">DevKit V1</text>
+<rect x="1030" y="926" width="80" height="34" rx="4" fill="#999" stroke="#666" stroke-width="2"/>
+<text x="1070" y="948" font-size="15" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">USB</text>
+<circle cx="926" cy="195" r="7" fill="#777" stroke="#000"/>
+<text x="942" y="201" font-size="17" fill="#fff" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">EN</text>
+<circle cx="926" cy="247" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="253" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VP (36)</text>
+<line x1="760" y1="247" x2="919" y2="247" stroke="#bcbd22" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="253" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">IR FC-51 : OUT</text>
+<circle cx="926" cy="299" r="7" fill="#777" stroke="#000"/>
+<text x="942" y="305" font-size="17" fill="#fff" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VN (39)</text>
+<circle cx="926" cy="351" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="357" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D34</text>
+<line x1="760" y1="351" x2="919" y2="351" stroke="#9467bd" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="357" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">ECHO place 1 *</text>
+<circle cx="926" cy="403" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="409" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D35</text>
+<line x1="760" y1="403" x2="919" y2="403" stroke="#9467bd" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="409" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">ECHO place 2 *</text>
+<circle cx="926" cy="455" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="461" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D32</text>
+<line x1="760" y1="455" x2="919" y2="455" stroke="#9467bd" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="461" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">ECHO place 3 *</text>
+<circle cx="926" cy="507" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="513" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D33</text>
+<line x1="760" y1="507" x2="919" y2="507" stroke="#2ca02c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="513" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED verte 3</text>
+<circle cx="926" cy="559" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="565" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D25</text>
+<line x1="760" y1="559" x2="919" y2="559" stroke="#2ca02c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="565" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED verte 2</text>
+<circle cx="926" cy="611" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="617" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D26</text>
+<line x1="760" y1="611" x2="919" y2="611" stroke="#2ca02c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="617" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED verte 1</text>
+<circle cx="926" cy="663" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="669" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D27</text>
+<line x1="760" y1="663" x2="919" y2="663" stroke="#e41a1c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="669" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED rouge 3</text>
+<circle cx="926" cy="715" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="721" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D14</text>
+<line x1="760" y1="715" x2="919" y2="715" stroke="#e41a1c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="721" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED rouge 2</text>
+<circle cx="926" cy="767" r="7" fill="#777" stroke="#000"/>
+<text x="942" y="773" font-size="17" fill="#fff" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D12</text>
+<circle cx="926" cy="819" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="825" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D13</text>
+<line x1="760" y1="819" x2="919" y2="819" stroke="#e41a1c" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="825" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">LED rouge 1</text>
+<circle cx="926" cy="871" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="877" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="760" y1="871" x2="919" y2="871" stroke="#222222" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="877" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">rail GND (−)</text>
+<circle cx="926" cy="923" r="7" fill="#ffd700" stroke="#000"/>
+<text x="942" y="929" font-size="17" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VIN</text>
+<line x1="760" y1="923" x2="919" y2="923" stroke="#d62728" stroke-width="5" stroke-linecap="round"/>
+<text x="752" y="929" font-size="17" fill="#111" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">rail 5 V (+)</text>
+<circle cx="1214" cy="195" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="201" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D23</text>
+<line x1="1221" y1="195" x2="1380" y2="195" stroke="#e377c2" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="201" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Servo : signal (orange)</text>
+<circle cx="1214" cy="247" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="253" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D22</text>
+<line x1="1221" y1="247" x2="1380" y2="247" stroke="#bbbbbb" stroke-width="2" stroke-linecap="round"/>
+<text x="1388" y="253" font-size="17" fill="#888" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">(libre : LCD SCL)</text>
+<circle cx="1214" cy="299" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="305" font-size="17" fill="#fff" font-weight="normal" text-anchor="end" font-family="Arial, Helvetica, sans-serif">TX0</text>
+<circle cx="1214" cy="351" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="357" font-size="17" fill="#fff" font-weight="normal" text-anchor="end" font-family="Arial, Helvetica, sans-serif">RX0</text>
+<circle cx="1214" cy="403" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="409" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D21</text>
+<line x1="1221" y1="403" x2="1380" y2="403" stroke="#bbbbbb" stroke-width="2" stroke-linecap="round"/>
+<text x="1388" y="409" font-size="17" fill="#888" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">(libre : LCD SDA)</text>
+<circle cx="1214" cy="455" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="461" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D19</text>
+<line x1="1221" y1="455" x2="1380" y2="455" stroke="#1f77b4" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="461" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">TRIG place 3</text>
+<circle cx="1214" cy="507" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="513" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D18</text>
+<line x1="1221" y1="507" x2="1380" y2="507" stroke="#1f77b4" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="513" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">TRIG place 2</text>
+<circle cx="1214" cy="559" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="565" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D5</text>
+<line x1="1221" y1="559" x2="1380" y2="559" stroke="#1f77b4" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="565" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">TRIG place 1</text>
+<circle cx="1214" cy="611" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="617" font-size="17" fill="#fff" font-weight="normal" text-anchor="end" font-family="Arial, Helvetica, sans-serif">TX2</text>
+<circle cx="1214" cy="663" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="669" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">RX2 (16)</text>
+<line x1="1221" y1="663" x2="1380" y2="663" stroke="#8c564b" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="669" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Relais : IN</text>
+<circle cx="1214" cy="715" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="721" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D4</text>
+<line x1="1221" y1="715" x2="1380" y2="715" stroke="#17becf" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="721" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">DHT22 : DATA</text>
+<circle cx="1214" cy="767" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="773" font-size="17" fill="#fff" font-weight="normal" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D2</text>
+<circle cx="1214" cy="819" r="7" fill="#777" stroke="#000"/>
+<text x="1198" y="825" font-size="17" fill="#fff" font-weight="normal" text-anchor="end" font-family="Arial, Helvetica, sans-serif">D15</text>
+<circle cx="1214" cy="871" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="877" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="1221" y1="871" x2="1380" y2="871" stroke="#222222" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="877" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND (−)</text>
+<circle cx="1214" cy="923" r="7" fill="#ffd700" stroke="#000"/>
+<text x="1198" y="929" font-size="17" fill="#fff" font-weight="bold" text-anchor="end" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<line x1="1221" y1="923" x2="1380" y2="923" stroke="#ff7f0e" stroke-width="5" stroke-linecap="round"/>
+<text x="1388" y="929" font-size="17" fill="#111" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 3,3 V (+)</text>
+<text x="1070" y="990" font-size="15" fill="#9467bd" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">* ECHO toujours à travers le diviseur de tension (voir carte HC-SR04)</text>
+<rect x="20" y="100" width="540" height="330" rx="10" fill="#fafafa" stroke="#9467bd" stroke-width="3"/>
+<rect x="20" y="100" width="540" height="36" rx="10" fill="#9467bd" stroke="#9467bd" stroke-width="3"/>
+<text x="34" y="125" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">3 × HC-SR04 (une par place)</text>
+<text x="36" y="166" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VCC</text>
+<line x1="156" y1="161" x2="211" y2="161" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="161" r="6" fill="#d62728"/>
+<text x="224" y="166" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 5 V</text>
+<text x="36" y="196" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="156" y1="191" x2="211" y2="191" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="191" r="6" fill="#222222"/>
+<text x="224" y="196" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND</text>
+<text x="36" y="226" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">TRIG</text>
+<line x1="156" y1="221" x2="211" y2="221" stroke="#1f77b4" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="221" r="6" fill="#1f77b4"/>
+<text x="224" y="226" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D5 / D18 / D19 (places 1 / 2 / 3)</text>
+<text x="36" y="266" font-size="16" fill="#9467bd" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">ECHO : diviseur obligatoire (le capteur sort 5 V) :</text>
+<text x="50" y="326" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">ECHO</text>
+<line x1="105" y1="320" x2="135" y2="320" stroke="#9467bd" stroke-width="3" stroke-linecap="round"/>
+<rect x="135" y="311" width="46" height="18" rx="3" fill="#f3e3c3" stroke="#8a6d3b" stroke-width="2"/>
+<text x="158" y="325" font-size="12" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">1 kΩ</text>
+<line x1="181" y1="320" x2="280" y2="320" stroke="#9467bd" stroke-width="3" stroke-linecap="round"/>
+<circle cx="235" cy="320" r="6" fill="#9467bd"/>
+<line x1="280" y1="320" x2="300" y2="320" stroke="#9467bd" stroke-width="3" stroke-linecap="round"/>
+<text x="308" y="326" font-size="16" fill="#9467bd" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D34 / D35 / D32</text>
+<line x1="235" y1="320" x2="235" y2="370" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<line x1="235" y1="370" x2="255" y2="370" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="255" y="361" width="46" height="18" rx="3" fill="#f3e3c3" stroke="#8a6d3b" stroke-width="2"/>
+<text x="278" y="375" font-size="12" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">1 kΩ</text>
+<line x1="301" y1="370" x2="316" y2="370" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<rect x="316" y="361" width="46" height="18" rx="3" fill="#f3e3c3" stroke="#8a6d3b" stroke-width="2"/>
+<text x="339" y="375" font-size="12" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">1 kΩ</text>
+<line x1="362" y1="370" x2="390" y2="370" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<text x="398" y="376" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<text x="255" y="404" font-size="14" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">2 × 1 kΩ en série = 2 kΩ</text>
+<rect x="20" y="450" width="540" height="300" rx="10" fill="#fafafa" stroke="#2ca02c" stroke-width="3"/>
+<rect x="20" y="450" width="540" height="36" rx="10" fill="#2ca02c" stroke="#2ca02c" stroke-width="3"/>
+<text x="34" y="475" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">6 LED + 6 résistances 220 Ω</text>
+<text x="36" y="512" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Pour chaque LED :</text>
+<text x="36" y="554" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GPIO</text>
+<line x1="86" y1="548" x2="116" y2="548" stroke="#666" stroke-width="3" stroke-linecap="round"/>
+<rect x="116" y="539" width="46" height="18" rx="3" fill="#f3e3c3" stroke="#8a6d3b" stroke-width="2"/>
+<text x="139" y="553" font-size="12" fill="#222" font-weight="bold" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">220 Ω</text>
+<line x1="162" y1="548" x2="201" y2="548" stroke="#666" stroke-width="3" stroke-linecap="round"/>
+<polygon points="201,534 201,562 228,548" fill="#e41a1c" stroke="#900" stroke-width="2"/><line x1="228" y1="534" x2="228" y2="562" stroke="#900" stroke-width="3" stroke-linecap="round"/>
+<line x1="228" y1="548" x2="266" y2="548" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+<text x="274" y="554" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<text x="176" y="584" font-size="13" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">patte longue (+)</text>
+<text x="236" y="528" font-size="13" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">courte (−)</text>
+<text x="36" y="628" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Place 1</text>
+<line x1="156" y1="623" x2="211" y2="623" stroke="#e41a1c" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="623" r="6" fill="#e41a1c"/>
+<text x="224" y="628" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rouge D13 · verte D26</text>
+<text x="36" y="658" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Place 2</text>
+<line x1="156" y1="653" x2="211" y2="653" stroke="#e41a1c" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="653" r="6" fill="#e41a1c"/>
+<text x="224" y="658" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rouge D14 · verte D25</text>
+<text x="36" y="688" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Place 3</text>
+<line x1="156" y1="683" x2="211" y2="683" stroke="#e41a1c" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="683" r="6" fill="#e41a1c"/>
+<text x="224" y="688" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rouge D27 · verte D33</text>
+<rect x="20" y="770" width="540" height="150" rx="10" fill="#fafafa" stroke="#bcbd22" stroke-width="3"/>
+<rect x="20" y="770" width="540" height="36" rx="10" fill="#bcbd22" stroke="#bcbd22" stroke-width="3"/>
+<text x="34" y="795" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Capteur IR FC-51 (entrée)</text>
+<text x="36" y="836" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VCC</text>
+<line x1="156" y1="831" x2="211" y2="831" stroke="#ff7f0e" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="831" r="6" fill="#ff7f0e"/>
+<text x="224" y="836" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 3,3 V  (PAS 5 V !)</text>
+<text x="36" y="866" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="156" y1="861" x2="211" y2="861" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="861" r="6" fill="#222222"/>
+<text x="224" y="866" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND</text>
+<text x="36" y="896" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">OUT</text>
+<line x1="156" y1="891" x2="211" y2="891" stroke="#bcbd22" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="891" r="6" fill="#bcbd22"/>
+<text x="224" y="896" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VP (GPIO 36)</text>
+<rect x="20" y="940" width="540" height="190" rx="10" fill="#fafafa" stroke="#d62728" stroke-width="3"/>
+<rect x="20" y="940" width="540" height="36" rx="10" fill="#d62728" stroke="#d62728" stroke-width="3"/>
+<text x="34" y="965" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Alimentation (rails de la breadboard)</text>
+<text x="36" y="1006" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VIN</text>
+<line x1="156" y1="1001" x2="211" y2="1001" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="1001" r="6" fill="#d62728"/>
+<text x="224" y="1006" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail + du haut = 5 V</text>
+<text x="36" y="1036" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">3V3</text>
+<line x1="156" y1="1031" x2="211" y2="1031" stroke="#ff7f0e" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="1031" r="6" fill="#ff7f0e"/>
+<text x="224" y="1036" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail + du bas = 3,3 V</text>
+<text x="36" y="1066" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="156" y1="1061" x2="211" y2="1061" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="211" cy="1061" r="6" fill="#222222"/>
+<text x="224" y="1066" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">les deux rails −</text>
+<text x="36" y="1106" font-size="15" fill="#a00" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">MB102 : rails souvent coupés au milieu → relier les deux moitiés.</text>
+<rect x="1620" y="100" width="540" height="230" rx="10" fill="#fafafa" stroke="#e377c2" stroke-width="3"/>
+<rect x="1620" y="100" width="540" height="36" rx="10" fill="#e377c2" stroke="#e377c2" stroke-width="3"/>
+<text x="1634" y="125" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Servomoteur SG90 (barrière)</text>
+<text x="1636" y="166" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Marron</text>
+<line x1="1756" y1="161" x2="1811" y2="161" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="161" r="6" fill="#222222"/>
+<text x="1824" y="166" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND</text>
+<text x="1636" y="196" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Rouge</text>
+<line x1="1756" y1="191" x2="1811" y2="191" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="191" r="6" fill="#d62728"/>
+<text x="1824" y="196" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 5 V</text>
+<text x="1636" y="226" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Orange</text>
+<line x1="1756" y1="221" x2="1811" y2="221" stroke="#e377c2" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="221" r="6" fill="#e377c2"/>
+<text x="1824" y="226" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D23</text>
+<text x="1636" y="266" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Condensateur 470 µF entre 5 V et GND, près du servo :</text>
+<text x="1636" y="294" font-size="16" fill="#a00" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">patte longue → 5 V · bande blanche (−) → GND</text>
+<rect x="1620" y="350" width="540" height="230" rx="10" fill="#fafafa" stroke="#17becf" stroke-width="3"/>
+<rect x="1620" y="350" width="540" height="36" rx="10" fill="#17becf" stroke="#17becf" stroke-width="3"/>
+<text x="1634" y="375" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">DHT22 (température / humidité)</text>
+<text x="1636" y="412" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Module (3 broches sur petite carte) :</text>
+<text x="1636" y="442" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">+</text>
+<line x1="1756" y1="437" x2="1811" y2="437" stroke="#ff7f0e" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="437" r="6" fill="#ff7f0e"/>
+<text x="1824" y="442" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 3,3 V</text>
+<text x="1636" y="472" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">out</text>
+<line x1="1756" y1="467" x2="1811" y2="467" stroke="#17becf" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="467" r="6" fill="#17becf"/>
+<text x="1824" y="472" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">D4</text>
+<text x="1636" y="502" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">−</text>
+<line x1="1756" y1="497" x2="1811" y2="497" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="497" r="6" fill="#222222"/>
+<text x="1824" y="502" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND</text>
+<text x="1636" y="546" font-size="15" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Capteur nu (4 broches) : 1 → 3,3 V, 2 → D4, 4 → GND,</text>
+<text x="1636" y="568" font-size="15" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">et 5 × 1 kΩ en série entre la broche 2 et 3,3 V (pull-up).</text>
+<rect x="1620" y="600" width="540" height="300" rx="10" fill="#fafafa" stroke="#8c564b" stroke-width="3"/>
+<rect x="1620" y="600" width="540" height="36" rx="10" fill="#8c564b" stroke="#8c564b" stroke-width="3"/>
+<text x="1634" y="625" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Relais 5 V + ventilateur 5 V</text>
+<text x="1636" y="662" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Côté commande (3 broches) :</text>
+<text x="1636" y="692" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">VCC</text>
+<line x1="1756" y1="687" x2="1811" y2="687" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="687" r="6" fill="#d62728"/>
+<text x="1824" y="692" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 5 V</text>
+<text x="1636" y="722" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="1756" y1="717" x2="1811" y2="717" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="717" r="6" fill="#222222"/>
+<text x="1824" y="722" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail GND</text>
+<text x="1636" y="752" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">IN</text>
+<line x1="1756" y1="747" x2="1811" y2="747" stroke="#8c564b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="747" r="6" fill="#8c564b"/>
+<text x="1824" y="752" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">RX2 (GPIO 16)</text>
+<text x="1636" y="796" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Côté puissance (bornier à vis) :</text>
+<text x="1636" y="826" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">COM</text>
+<line x1="1756" y1="821" x2="1811" y2="821" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="821" r="6" fill="#d62728"/>
+<text x="1824" y="826" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">rail 5 V</text>
+<text x="1636" y="856" font-size="16" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">NO</text>
+<line x1="1756" y1="851" x2="1811" y2="851" stroke="#d62728" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1811" cy="851" r="6" fill="#d62728"/>
+<text x="1824" y="856" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">fil rouge du ventilateur</text>
+<text x="1636" y="884" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Fil noir du ventilateur → rail GND</text>
+<rect x="1620" y="920" width="540" height="210" rx="10" fill="#fafafa" stroke="#444" stroke-width="3"/>
+<rect x="1620" y="920" width="540" height="36" rx="10" fill="#444" stroke="#444" stroke-width="3"/>
+<text x="1634" y="945" font-size="19" fill="#fff" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Ordre de montage conseillé</text>
+<text x="1636" y="986" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">0. ESP32 seul (Wi-Fi + MQTT)</text>
+<text x="1636" y="1016" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">1. Rails 5 V / 3,3 V / GND</text>
+<text x="1636" y="1046" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">2. LED : 3 vertes allumées</text>
+<text x="1636" y="1076" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">3. HC-SR04 : main &lt; 15 cm → rouge</text>
+<text x="1636" y="1106" font-size="16" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">4. DHT22 · 5. FC-51 · 6. Servo · 7. Relais</text>
+<text x="20" y="1180" font-size="18" fill="#222" font-weight="bold" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Couleurs :</text>
+<line x1="130" y1="1174" x2="180" y2="1174" stroke="#d62728" stroke-width="6" stroke-linecap="round"/>
+<text x="190" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">5 V</text>
+<line x1="295" y1="1174" x2="345" y2="1174" stroke="#ff7f0e" stroke-width="6" stroke-linecap="round"/>
+<text x="355" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">3,3 V</text>
+<line x1="460" y1="1174" x2="510" y2="1174" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+<text x="520" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">GND</text>
+<line x1="625" y1="1174" x2="675" y2="1174" stroke="#1f77b4" stroke-width="6" stroke-linecap="round"/>
+<text x="685" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">TRIG</text>
+<line x1="790" y1="1174" x2="840" y2="1174" stroke="#9467bd" stroke-width="6" stroke-linecap="round"/>
+<text x="850" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">ECHO</text>
+<line x1="955" y1="1174" x2="1005" y2="1174" stroke="#2ca02c" stroke-width="6" stroke-linecap="round"/>
+<text x="1015" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">LED</text>
+<line x1="1120" y1="1174" x2="1170" y2="1174" stroke="#e377c2" stroke-width="6" stroke-linecap="round"/>
+<text x="1180" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Servo</text>
+<line x1="1285" y1="1174" x2="1335" y2="1174" stroke="#17becf" stroke-width="6" stroke-linecap="round"/>
+<text x="1345" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">DHT22</text>
+<line x1="1450" y1="1174" x2="1500" y2="1174" stroke="#bcbd22" stroke-width="6" stroke-linecap="round"/>
+<text x="1510" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">IR</text>
+<line x1="1615" y1="1174" x2="1665" y2="1174" stroke="#8c564b" stroke-width="6" stroke-linecap="round"/>
+<text x="1675" y="1180" font-size="17" fill="#222" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Relais</text>
+<text x="20" y="1230" font-size="16" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Broches en jaune = utilisées. Les broches marquées D.. sur la carte correspondent aux GPIO du même numéro (D34 = GPIO 34).</text>
+<text x="20" y="1260" font-size="16" fill="#555" font-weight="normal" text-anchor="start" font-family="Arial, Helvetica, sans-serif">Si le ventilateur tourne à l'envers de la commande (ON/OFF inversés), échanger RELAIS_ON et RELAIS_OFF dans le firmware.</text>
+</svg>
