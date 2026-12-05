@@ -108,7 +108,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <script>
 'use strict';
 const W = 1920, H = 1080, DURATION = 77;
-const CAPTURE = new URLSearchParams(location.search).has('capture');
+const Q = new URLSearchParams(location.search);
+const CAPTURE = Q.has('capture'), ORBIT = Q.has('orbit'), EMBED = Q.has('embed');
+const FROM = +(Q.get('from') ?? 0), TO = +(Q.get('to') ?? DURATION), SPEED = +(Q.get('speed') ?? 1);
+let camHook = null;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
@@ -410,6 +413,7 @@ function camAt(t) {
   cam.position.set(lerp(a[1][0], b[1][0], k), lerp(a[1][1], b[1][1], k), lerp(a[1][2], b[1][2], k));
   _q.set(lerp(a[2][0], b[2][0], k), lerp(a[2][1], b[2][1], k), lerp(a[2][2], b[2][2], k));
   cam.lookAt(_q);
+  if (camHook) camHook(t);
   cam.updateMatrixWorld();
 }
 
@@ -582,17 +586,26 @@ window.renderAt = renderAt; window.DURATION = DURATION;
 
 // ---------- live mode ----------
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); const st = $('stage').style; st.transform = 'scale(' + s + ')'; st.left = ((innerWidth - W * s) / 2) + 'px'; st.top = ((innerHeight - H * s) / 2) + 'px'; }
-if (CAPTURE) { $('hint').style.display = 'none'; renderAt(0); document.fonts.ready.then(() => { renderAt(0); window.ready = true; }); }
+if (new URLSearchParams(location.search).has('clean')) { const st = document.createElement('style'); st.textContent = '#dash,#cap,#brand,#toast,#hint{display:none!important}'; document.head.appendChild(st); }
+if (ORBIT || EMBED) { const st = document.createElement('style'); st.textContent = ORBIT ? '#ui{display:none!important}' : '#brand,#hint,#title,#end,#cap{display:none!important}'; document.head.appendChild(st); }
+if (ORBIT) {
+  const size = () => { const w = innerWidth, h = innerHeight, sg = $('stage').style; sg.width = w + 'px'; sg.height = h + 'px'; const c = $('c'); c.style.width = w + 'px'; c.style.height = h + 'px'; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  size(); addEventListener('resize', size);
+  let e = 0, last = performance.now();
+  camHook = () => { const a = 0.9 + e * 0.11; cam.position.set(1 + 22 * Math.cos(a), 11 + 2 * Math.sin(e * 0.2), 1.5 + 22 * Math.sin(a)); cam.lookAt(1, 0.5, 0); };
+  (function loop(now) { e += Math.min(0.1, (now - last) / 1000); last = now; renderAt(12 + (e * 0.9) % 35); requestAnimationFrame(loop); })(last);
+}
+else if (CAPTURE) { $('hint').style.display = 'none'; renderAt(0); document.fonts.ready.then(() => { renderAt(0); window.ready = true; }); }
 else {
   fit(); addEventListener('resize', fit);
-  let t = 0, last = performance.now(), paused = false;
+  let t = FROM, last = performance.now(), paused = false, lastPost = 0;
   addEventListener('keydown', e => {
     if (e.key === ' ') { paused = !paused; e.preventDefault(); }
     else if (e.key === 'ArrowRight') t = Math.min(DURATION, t + 5);
     else if (e.key === 'ArrowLeft') t = Math.max(0, t - 5);
     else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   });
-  (function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!paused) { t += dt; if (t > DURATION + 1.5) t = 0; } renderAt(t); requestAnimationFrame(loop); })(last);
+  (function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!paused) { t += dt * SPEED; if (t > TO + 1.5 * SPEED) t = FROM; } renderAt(t); if (EMBED && now - lastPost > 150) { lastPost = now; parent.postMessage({ sc: 't', t }, '*'); } requestAnimationFrame(loop); })(last);
   setTimeout(() => $('hint').style.opacity = 0, 6000);
 }
 </script>

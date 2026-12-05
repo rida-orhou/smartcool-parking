@@ -134,6 +134,27 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
 .thanks{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
 .thanks .t{font-family:var(--disp);font-size:84px;font-weight:700;line-height:1}
 .repo{font-family:Consolas,'Courier New',monospace;font-size:22px;color:var(--mut)}
+
+/* v2 : 3D temps réel */
+iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;background:#050c15}
+#s1 .hero3d{position:absolute;right:0;top:0;bottom:0;width:1180px;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+#s1 .hero3d::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,19,31,.0) 60%,rgba(8,19,31,.85));pointer-events:none}
+#s1 .badge3d{position:absolute;right:120px;bottom:110px;z-index:2;display:flex;align-items:center;gap:12px;font:600 18px var(--text);letter-spacing:2px;text-transform:uppercase;color:#cfe6f7;background:rgba(8,19,31,.7);border:1px solid rgba(56,189,248,.4);border-radius:999px;padding:10px 20px}
+.pulse{width:10px;height:10px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#s3 .demo{display:grid;grid-template-columns:1227px 1fr;gap:36px;margin-top:28px;min-height:0}
+#s3 .screen{position:relative;width:1227px;height:690px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 0 1px rgba(56,189,248,.08)}
+#s3 .screen .tag{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:10px;font:700 15px var(--text);letter-spacing:2px;color:#d6ecfb;background:rgba(5,12,21,.75);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:7px 14px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{position:relative;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:border-color .3s,background .3s,transform .3s}
+.step .n{font-family:var(--disp);font-size:30px;font-weight:700;color:#3d5a78;transition:color .3s}
+.step b{display:block;font-size:20px;line-height:1.25}
+.step small{display:block;font-size:16px;color:var(--mut);margin-top:3px}
+.step i{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--cool),var(--heat))}
+.step.on{border-color:var(--cool);background:linear-gradient(90deg,rgba(56,189,248,.16),rgba(16,35,58,.95));transform:translateX(-6px)}
+.step.on .n{color:var(--cool)}
+.step.h.on{border-color:var(--heat);background:linear-gradient(90deg,rgba(251,146,60,.16),rgba(16,35,58,.95))}.step.h.on .n{color:var(--heat)}
+.step.done .n{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -142,6 +163,8 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
 
 <!-- 1 · COUVERTURE -->
 <section class="slide" id="s1">
+  <div class="hero3d"><iframe class="live" data-src="parking-3d.html?orbit=1" tabindex="-1" title="Maquette 3D du parking en temps réel"></iframe></div>
+  <div class="badge3d"><span class="pulse"></span>Maquette 3D · rendu temps réel</div>
   <div class="cover">
     <div>
       <div class="eyebrow a">PFM Internet des Objets · FSS Semlalia</div>
@@ -155,46 +178,7 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
       </div>
       <div class="meta a d4">Groupe 30 · Licence SI, 3ème année · Encadrants : Pr. GRIF Abdelali, Pr. SATIF Amal, Pr. ABOUHILAL Abdelmoula · Décembre 2026</div>
     </div>
-    <svg class="a d2" style="overflow:visible" viewBox="0 0 760 760" aria-label="Illustration : vue de dessus d’un parking connecté, places libres et occupées, ondes de ventilation">
-      <defs>
-        <radialGradient id="glowH" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FB923C" stop-opacity=".55"/><stop offset="1" stop-color="#FB923C" stop-opacity="0"/></radialGradient>
-        <radialGradient id="glowC" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#38BDF8" stop-opacity=".45"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
-        <linearGradient id="carG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#9FB3C8"/></linearGradient>
-      </defs>
-      <circle cx="560" cy="250" r="260" fill="url(#glowH)"><animate attributeName="r" values="230;270;230" dur="5s" repeatCount="indefinite"/></circle>
-      <circle cx="200" cy="560" r="240" fill="url(#glowC)"/>
-      <g transform="translate(380 380) rotate(-28) translate(-300 -300)">
-        <rect x="0" y="0" width="600" height="600" rx="40" fill="#0D1F31" stroke="#1E3A56" stroke-width="3"/>
-        <g stroke="#2E5476" stroke-width="4" stroke-dasharray="18 14"><line x1="300" y1="30" x2="300" y2="570"/></g>
-        <g stroke="#3A6488" stroke-width="5">
-          <path d="M40 40 H260 M40 170 H260 M40 300 H260 M40 430 H260 M40 560 H260"/>
-          <path d="M340 40 H560 M340 170 H560 M340 300 H560 M340 430 H560 M340 560 H560"/>
-        </g>
-        <g>
-          <rect x="70" y="62" width="150" height="86" rx="20" fill="url(#carG)"/>
-          <rect x="70" y="322" width="150" height="86" rx="20" fill="url(#carG)"/>
-          <rect x="380" y="192" width="150" height="86" rx="20" fill="url(#carG)"/>
-          <rect x="380" y="452" width="150" height="86" rx="20" fill="url(#carG)"/>
-        </g>
-        <g>
-          <circle cx="250" cy="105" r="10" fill="#F43F5E"/><circle cx="250" cy="235" r="10" fill="#22C55E"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle>
-          <circle cx="250" cy="365" r="10" fill="#F43F5E"/><circle cx="250" cy="495" r="10" fill="#22C55E"/>
-          <circle cx="550" cy="105" r="10" fill="#22C55E"/><circle cx="550" cy="235" r="10" fill="#F43F5E"/>
-          <circle cx="550" cy="365" r="10" fill="#22C55E"><animate attributeName="opacity" values="1;.35;1" dur="1.9s" repeatCount="indefinite"/></circle><circle cx="550" cy="495" r="10" fill="#F43F5E"/>
-        </g>
-        <g transform="translate(455 105)" stroke="#38BDF8" stroke-width="4" fill="none" opacity=".9">
-          <circle r="34"/>
-          <g><path d="M0 -26 C14 -18 14 -6 0 0 C-14 -6 -14 -18 0 -26Z" fill="#38BDF8" fill-opacity=".35"/><path d="M0 26 C-14 18 -14 6 0 0 C14 6 14 18 0 26Z" fill="#38BDF8" fill-opacity=".35"/><path d="M26 0 C18 14 6 14 0 0 C6 -14 18 -14 26 0Z" fill="#38BDF8" fill-opacity=".35"/>
-            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.6s" repeatCount="indefinite"/></g>
-        </g>
-      </g>
-      <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="26" fill="#E8F0F7">
-        <rect x="450" y="600" width="300" height="96" rx="18" fill="#10233A" stroke="#FB923C" stroke-opacity=".6"/>
-        <text x="478" y="640" fill="#9FB3C8" font-size="20">ZONE 1</text>
-        <text x="478" y="676" font-size="34" font-weight="700">29,4 °C</text>
-        <text x="620" y="676" fill="#FB923C" font-size="20">VENT. ON</text>
-      </g>
-    </svg>
+    <div></div>
   </div>
   <aside class="notes" data-who="RIDA · 15 s">Bonjour. Nous sommes le groupe 30 et nous vous présentons SmartCool Parking : un parking intelligent qui détecte les places libres et ne ventile que lorsque c’est nécessaire. Je présente le besoin, puis chaque membre présente la partie qu’il a réalisée.</aside>
 </section>
@@ -230,65 +214,19 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
 <!-- 3 · SOLUTION (scène animée) -->
 <section class="slide" id="s3">
   <div class="eyebrow a">02 · La solution</div>
-  <h2 class="a d1">Ce que fait <span class="grad">SmartCool Parking</span>, en direct</h2>
-  <div class="wrap">
-    <div class="card a d2" style="padding:18px">
-      <svg id="scene" viewBox="0 0 1000 600" aria-label="Animation : une voiture arrive, la barrière s’ouvre, la place passe au rouge, la température monte et le ventilateur démarre">
-        <defs>
-          <linearGradient id="carA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#A8BBCF"/></linearGradient>
-          <linearGradient id="carB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient>
-          <radialGradient id="heatZone" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FB923C" stop-opacity=".5"/><stop offset="1" stop-color="#FB923C" stop-opacity="0"/></radialGradient>
-          <g id="car"><rect x="-58" y="-32" width="116" height="64" rx="16"/><rect x="-26" y="-26" width="38" height="52" rx="8" fill="#0B1826" opacity=".55"/><rect x="22" y="-24" width="14" height="48" rx="5" fill="#0B1826" opacity=".35"/></g>
-        </defs>
-        <rect x="10" y="10" width="980" height="580" rx="26" fill="#0B1826"/>
-        <rect id="heat" x="340" y="40" width="640" height="360" fill="url(#heatZone)" opacity="0"/>
-        <!-- voie d'entrée -->
-        <rect x="10" y="400" width="980" height="120" fill="#0F2233"/>
-        <g stroke="#2E5476" stroke-width="4" stroke-dasharray="26 18"><line x1="20" y1="460" x2="980" y2="460"/></g>
-        <!-- places -->
-        <g stroke="#3A6488" stroke-width="5" fill="none">
-          <path d="M410 70 V330 M570 70 V330 M730 70 V330 M890 70 V330"/>
-          <path d="M410 70 H890"/>
-        </g>
-        <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="22" fill="#5F7690" text-anchor="middle">
-          <text x="490" y="320">P1</text><text x="650" y="320">P2</text><text x="810" y="320">P3</text>
-        </g>
-        <!-- capteurs HC-SR04 + LED -->
-        <g fill="#1D4ED8"><rect x="465" y="76" width="50" height="18" rx="4"/><rect x="625" y="76" width="50" height="18" rx="4"/><rect x="785" y="76" width="50" height="18" rx="4"/></g>
-        <circle id="led1" cx="540" cy="110" r="11" fill="#22C55E"/>
-        <circle id="led2" cx="700" cy="110" r="11" fill="#22C55E"/>
-        <circle id="led3" cx="860" cy="110" r="11" fill="#22C55E"/>
-        <!-- capteur IR + barrière -->
-        <rect x="282" y="372" width="36" height="20" rx="4" fill="#65A30D"/>
-        <circle cx="300" cy="400" r="12" fill="#E8F0F7"/>
-        <g id="barrier"><rect x="296" y="400" width="8" height="118" rx="4" fill="#FACC15"/><rect x="296" y="430" width="8" height="18" fill="#0B1826"/><rect x="296" y="470" width="8" height="18" fill="#0B1826"/></g>
-        <!-- ventilateur -->
-        <g transform="translate(905 545)">
-          <circle r="38" fill="#0F2233" stroke="#38BDF8" stroke-width="3"/>
-          <g id="fan" fill="#38BDF8" fill-opacity=".55"><path d="M0 -30 C16 -20 16 -6 0 0 C-16 -6 -16 -20 0 -30Z"/><path d="M26 15 C10 24 -2 18 0 0 C14 -8 26 -2 26 15Z"/><path d="M-26 15 C-26 -2 -14 -8 0 0 C2 18 -10 24 -26 15Z"/></g>
-          <circle r="6" fill="#E8F0F7"/>
-        </g>
-        <!-- DHT22 -->
-        <g transform="translate(360 120)"><rect x="-22" y="-30" width="44" height="60" rx="6" fill="#E8F0F7"/><g fill="#9FB3C8"><rect x="-14" y="-20" width="8" height="5"/><rect x="2" y="-20" width="8" height="5"/><rect x="-14" y="-8" width="8" height="5"/><rect x="2" y="-8" width="8" height="5"/><rect x="-14" y="4" width="8" height="5"/><rect x="2" y="4" width="8" height="5"/></g></g>
-        <text x="360" y="182" text-anchor="middle" font-family="Bahnschrift,Segoe UI,sans-serif" font-size="18" fill="#5F7690">DHT22</text>
-        <!-- voitures -->
-        <use id="c1" href="#car" fill="url(#carA)" transform="translate(-120 460)"/>
-        <use id="c2" href="#car" fill="url(#carB)" transform="translate(-120 460)"/>
-        <!-- ondes MQTT -->
-        <g id="waves" stroke="#38BDF8" stroke-width="3" fill="none" opacity="0"><path d="M140 80 a40 40 0 0 1 40 -40"/><path d="M120 80 a60 60 0 0 1 60 -60"/></g>
-        <g transform="translate(110 60)"><rect x="-56" y="-24" width="112" height="48" rx="10" fill="#10233A" stroke="#1E3A56"/><text x="0" y="8" text-anchor="middle" font-family="Bahnschrift,Segoe UI,sans-serif" font-size="22" fill="#E8F0F7">ESP32</text></g>
-      </svg>
-    </div>
-    <div class="status a d3">
-      <div class="stat" id="stFree">Places libres <b>3 / 3</b></div>
-      <div class="stat" id="stBar">Barrière <b>fermée</b></div>
-      <div class="stat" id="stTemp">Température zone 1 <b>24,0 °C</b></div>
-      <div class="stat" id="stOcc">Occupation <b>0 %</b></div>
-      <div class="stat" id="stFan">Ventilateur <b>OFF</b></div>
-      <div class="rule-flag" id="flag"></div>
+  <h2 class="a d1">Le système <span class="grad">en action</span></h2>
+  <div class="demo">
+    <div class="screen a d2"><iframe class="live" id="demo3d" data-src="parking-3d.html?embed=1&from=12&to=71&speed=2" tabindex="-1" title="Démonstration 3D du fonctionnement"></iframe><div class="tag"><span class="pulse"></span>SIMULATION 3D · TEMPS RÉEL</div></div>
+    <div class="steps a d3">
+      <div class="step" data-a="12" data-b="20.4"><span class="n">01</span><div><b>Voiture à l’entrée</b><small>IR · place libre → barrière ouverte · R1</small></div><i></i></div>
+      <div class="step" data-a="20.4" data-b="27"><span class="n">02</span><div><b>Place détectée</b><small>HC-SR04 · LED rouge · message MQTT</small></div><i></i></div>
+      <div class="step" data-a="27" data-b="47.5"><span class="n">03</span><div><b>Parking complet</b><small>Alerte · barrière fermée · R2</small></div><i></i></div>
+      <div class="step h" data-a="47.5" data-b="58"><span class="n">04</span><div><b>T &gt; 28 °C, parking occupé</b><small>DHT22 → ventilation ON · R3</small></div><i></i></div>
+      <div class="step" data-a="58" data-b="66"><span class="n">05</span><div><b>T &lt; 26 °C</b><small>Ventilation OFF · hystérésis R5/R6</small></div><i></i></div>
+      <div class="step" data-a="66" data-b="72.5"><span class="n">06</span><div><b>Supervision</b><small>MQTT TLS · Node-RED · MySQL</small></div><i></i></div>
     </div>
   </div>
-  <aside class="notes" data-who="RIDA · 30 s">Voici le fonctionnement. Une voiture arrive : le capteur infrarouge la détecte, il reste des places, donc la barrière s’ouvre. Elle se gare : le capteur ultrason la voit et la LED passe du vert au rouge. Le DHT22 mesure la température. Quand la zone dépasse 28 degrés et que le parking est occupé à au moins 60 %, le ventilateur démarre. Tout cela s’affiche en temps réel sur le tableau de bord. Abdelmajid va présenter l’architecture.</aside>
+  <aside class="notes" data-who="RIDA · 30 s">Voici le système en action, en 3D. Une voiture arrive : le capteur infrarouge la détecte, il reste des places, donc la barrière s’ouvre, c’est R1. Elle se gare : le capteur ultrason la voit, la LED passe au rouge et l’état part en MQTT. À la troisième voiture le parking est complet, la suivante est refusée, c’est R2. Puis la température monte : au-dessus de 28 degrés avec le parking occupé, le ventilateur démarre, R3, et il s’arrête sous 26 degrés. À droite, le tableau de bord suit tout en temps réel. Abdelmajid va présenter l’architecture.</aside>
 </section>
 
 <!-- 4 · ARCHITECTURE -->
@@ -531,7 +469,8 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
     const n = s.querySelector('aside.notes');
     notes.innerHTML = n ? '<div class="who">' + n.dataset.who + '</div>' + n.innerHTML : '';
     history.replaceState(null, '', '#' + (cur + 1));
-    if (s.id === 's3') scene.start(); else scene.stop();
+    document.querySelectorAll('iframe.live').forEach(f => { const on = s.contains(f); if (on && !f.src.includes('parking-3d')) f.src = f.dataset.src; if (!on) setTimeout(() => { if (!slides[cur].contains(f)) f.src = 'about:blank'; }, 500); });
+    steps.forEach(x => x.classList.remove('on', 'done'));
     if (s.id === 's8') countUp();
   }
 
@@ -567,65 +506,18 @@ body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animatio
     setTimeout(() => { cuId = setInterval(() => { ticks.children[v].classList.add('ok'); v++; c.textContent = v; if (v >= 15) clearInterval(cuId); }, 90); }, 900);
   }
 
-  // scène animée de la diapositive 3
-  const scene = (() => {
-    const $ = id => document.getElementById(id);
-    const c1 = $('c1'), c2 = $('c2'), barrier = $('barrier'), fan = $('fan'), heat = $('heat'), waves = $('waves');
-    const L = [$('led1'), $('led2'), $('led3')];
-    const st = { free: $('stFree'), bar: $('stBar'), temp: $('stTemp'), occ: $('stOcc'), fan: $('stFan') };
-    const flag = $('flag');
-    const D = 17;                                  // durée d'un cycle (s)
-    let raf = null, t0 = 0, ang = 0, last = 0, frozen = false;
-    const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-    const ease = k => { k = Math.max(0, Math.min(1, k)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
-    // trajet : arrêt devant la barrière, passage, puis montée dans la place
-    function carPos(t, start, bayX) {
-      if (t < start) return [-120, 460, 0];
-      const u = t - start;
-      if (u < 2) return [lerp(-120, 220, ease(u / 2)), 460, 0];
-      if (u < 2.8) return [220, 460, 0];
-      if (u < 4.3) return [lerp(220, bayX, ease((u - 2.8) / 1.5)), 460, 0];
-      if (u < 5.3) { const k = ease((u - 4.3) / 1); return [bayX, lerp(460, 200, k), lerp(0, -90, Math.min(1, k * 1.6))]; }
-      return [bayX, 200, -90];
-    }
-    const barOpen = (t, s) => { const u = t - s; if (u < 2) return 0; if (u < 2.8) return ease((u - 2) / .8); if (u < 4.6) return 1; if (u < 5.4) return 1 - ease((u - 4.6) / .8); return 0; };
-    function frame(now) {
-      const t = ((now - t0) / 1000) % D;
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
-      const p1 = carPos(t, 0, 490), p2 = carPos(t, 5.6, 650);
-      c1.setAttribute('transform', `translate(${p1[0]} ${p1[1]}) rotate(${p1[2]})`);
-      c2.setAttribute('transform', `translate(${p2[0]} ${p2[1]}) rotate(${p2[2]})`);
-      const open = Math.max(barOpen(t, 0), barOpen(t, 5.6));
-      barrier.setAttribute('transform', `rotate(${-82 * open} 300 400)`);
-      const in1 = t >= 5.3, in2 = t >= 10.9;
-      L[0].setAttribute('fill', in1 ? '#F43F5E' : '#22C55E');
-      L[1].setAttribute('fill', in2 ? '#F43F5E' : '#22C55E');
-      const occ = (in1 ? 1 : 0) + (in2 ? 1 : 0);
-      const T = t < 6 ? 24 : t < 12.5 ? lerp(24, 30.2, (t - 6) / 6.5) : t < 15.5 ? 30.2 : lerp(30.2, 24, (t - 15.5) / 1.5);
-      const fanOn = T > 28 && occ >= 2 && t < 16;
-      if (fanOn) ang += dt * 900;
-      fan.setAttribute('transform', `rotate(${ang % 360})`);
-      heat.setAttribute('opacity', Math.max(0, (T - 25) / 6).toFixed(2));
-      waves.setAttribute('opacity', (open > 0 || (t > 5.2 && t < 5.8) || (t > 10.8 && t < 11.4)) ? '1' : '0');
-      st.free.querySelector('b').textContent = (3 - occ) + ' / 3';
-      st.bar.querySelector('b').textContent = open > .05 ? 'ouverte' : 'fermée';
-      st.bar.classList.toggle('on', open > .05);
-      st.temp.querySelector('b').textContent = T.toFixed(1).replace('.', ',') + ' °C';
-      st.temp.querySelector('b').style.color = T > 28 ? '#FB923C' : '';
-      st.occ.querySelector('b').textContent = Math.round(occ / 3 * 100) + ' %';
-      st.fan.querySelector('b').textContent = fanOn ? 'ON' : 'OFF';
-      st.fan.querySelector('b').style.color = fanOn ? '#FB923C' : '';
-      st.fan.classList.toggle('on', fanOn);
-      flag.textContent = fanOn ? 'R3 · T > 28 °C et occupation ≥ 60 % → ventilation' : open > .05 ? 'R1 · voiture détectée, place libre → barrière ouverte' : '';
-      raf = requestAnimationFrame(frame);
-    }
-    return { at(t) { t0 = last = performance.now() - t * 1000; frozen = true; },
-             start() { if (frozen) { frame(performance.now()); cancelAnimationFrame(raf); raf = null; return; } if (raf) return; t0 = last = performance.now(); raf = requestAnimationFrame(frame); },
-             stop() { cancelAnimationFrame(raf); raf = null; } };
-  })();
+  // étapes de la démo 3D, synchronisées avec l'iframe
+  const steps = [...document.querySelectorAll('.step')];
+  addEventListener('message', e => {
+    if (!e.data || e.data.sc !== 't') return;
+    const t = e.data.t;
+    steps.forEach(x => { const a = +x.dataset.a, b = +x.dataset.b; const on = t >= a && t < b;
+      x.classList.toggle('on', on); x.classList.toggle('done', t >= b);
+      x.querySelector('i').style.width = (on ? (t - a) / (b - a) * 100 : t >= b ? 100 : 0) + '%'; });
+  });
 
   const shotT = new URLSearchParams(location.search).get('shot');
-  if (shotT !== null) { document.body.classList.add('shot'); scene.at(+shotT); }
+  if (shotT !== null) document.body.classList.add('shot');
   const h = parseInt(location.hash.slice(1), 10);
   show(h >= 1 && h <= slides.length ? h - 1 : 0);
 })();
