@@ -15,7 +15,7 @@ ventilation avec hysteresis), enregistre l'historique dans MySQL et alimente un 
 par login. La ventilation ne demarre que s'il fait chaud **et** que la zone est occupee : on economise
 l'energie quand le parking est vide.
 
-![Dashboard](docs/captures/dashboard-2.png)
+![Tableau de bord Supervision](docs/captures/dashboard-supervision.png)
 
 ## Architecture (4 couches)
 
@@ -105,7 +105,7 @@ calcule une regression lineaire et extrapole la temperature a +30 min, avec la t
 5. Firmware : copier `firmware/smartcool/secrets.example.h` en `secrets.h`, remplir les valeurs, ouvrir
    `smartcool.ino` dans l'IDE Arduino (carte *ESP32 Dev Module*) et televerser.
    Bibliotheques : PubSubClient, DHT sensor library, Adafruit Unified Sensor, ESP32Servo, ArduinoJson.
-6. Importer `node-red/flows.json`, deployer, ouvrir `http://localhost:1880/dashboard`.
+6. Importer `node-red/flows.json`, deployer, ouvrir `http://localhost:1880/dashboard` (page **Supervision** ; les widgets standards restent sur la page **Détails**).
 
 ## Lancement
 Demarrer dans l'ordre : MySQL, Mosquitto (`mosquitto/demarrer-mosquitto.bat`), Node-RED (`node-red`), puis l'ESP32.
@@ -117,6 +117,7 @@ database/schema.sql          tables temperature, occupation, evenements
 firmware/smartcool/          firmware ESP32 (smartcool.ino, secrets.example.h)
 mosquitto/                   configuration du broker, script de demarrage, certificat avec IP
 node-red/flows.json          flux Node-RED (regles, MySQL, dashboard)
+node-red/supervision.vue     source du tableau de bord Supervision (template Vue, copie dans flows.json)
 node-red/test-regles.js      tests des regles sans materiel
 docs/                        cablage, scenarios de tests, captures d'ecran
 ```

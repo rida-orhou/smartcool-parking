@@ -91,7 +91,7 @@
     {
         "id": "04eac20fce4c8ac1",
         "type": "ui-page",
-        "name": "SmartCool",
+        "name": "Détails",
         "ui": "e0568933f38d3985",
         "path": "/page1",
         "icon": "home",
@@ -120,7 +120,7 @@
             }
         ],
         "tabs": [],
-        "order": 1,
+        "order": 2,
         "className": "",
         "visible": "true",
         "disabled": "false"
@@ -307,7 +307,7 @@
         "type": "function",
         "z": "9fa281bf85e3105b",
         "name": "Règles",
-        "func": "// ===== Règles SmartCool (zone 1 = places 1 a 3) =====\n// R1 entree + places libres -> ouvrir | R2 complet -> barriere fermee + alerte\n// R3 T > 28 et remplissage >= 60 % -> ventilation ON | R4 T >= 35 -> ON (critique)\n// R5 T < 26 -> OFF | R6 26 <= T <= 28 -> pas de changement (hysteresis)\n// Mode manuel -> pas de commande automatique du ventilateur\nconst SEUIL_ON = 28, SEUIL_OFF = 26, SEUIL_CRIT = 35, TAUX_MIN = 60;\n\nlet places = flow.get('places') || [false, false, false];\nlet temp = flow.get('temp');\nlet hum = flow.get('hum');                 // undefined au debut\nlet vent = flow.get('vent') || false;\nconst auto = flow.get('auto') !== false;       // mode automatique par defaut\n\nlet cmdBarriere = null, cmdVent = null, evenement = null;\nconst SQL_EVT = \"INSERT INTO evenements (type, detail) VALUES (?, ?)\";\n\n// 1) Mise a jour de l'etat selon le message recu\nconst mt = msg.topic.match(/^parking\\/place(\\d)\\/etat$/);\nif (mt) {\n    const i = parseInt(mt[1]) - 1;\n    if (msg.payload && msg.payload.etat && i >= 0 && i < places.length) {\n        places[i] = (msg.payload.etat === 'occupee');\n        flow.set('places', places);\n    }\n} else if (msg.topic === 'parking/zone1/temperature') {\n    if (msg.payload && typeof msg.payload.temperature === 'number') {\n        temp = msg.payload.temperature;\n        flow.set('temp', temp);\n        if (typeof msg.payload.humidite === 'number') { hum = msg.payload.humidite; flow.set('hum', hum); }\n    }\n} else if (msg.topic !== 'parking/entree/detection') {\n    return null;                                  // ignorer les autres topics\n}\n\n// 2) Calculs\nconst occupees = places.filter(p => p).length;\nconst libres = places.length - occupees;\nconst taux = Math.round(100 * occupees / places.length);\nconst complet = (libres === 0);\nconst devientComplet = complet && !flow.get('complet');   // alerte une seule fois\nflow.set('complet', complet);\n\n// 3) Barriere (R1, R2)\nif (msg.topic === 'parking/entree/detection') {\n    if (libres > 0) {\n        cmdBarriere = { topic: 'parking/barriere/commande', payload: 'ouvrir' };\n        evenement = { topic: SQL_EVT, payload: ['barriere', 'ouverture, places libres : ' + libres] };\n    } else {\n        evenement = { topic: SQL_EVT, payload: ['alerte', 'parking complet, barriere fermee'] };\n    }\n}\n\n// 4) Ventilation (R3 a R6) avec hysteresis\nlet nouveau = vent;\nif (temp !== undefined) {\n    if (temp >= SEUIL_CRIT || (temp > SEUIL_ON && taux >= TAUX_MIN)) nouveau = true;\n    else if (temp < SEUIL_OFF) nouveau = false;\n}\nif (auto && nouveau !== vent) {\n    vent = nouveau;\n    flow.set('vent', vent);\n    cmdVent = { topic: 'parking/zone1/ventilation', payload: vent ? 'on' : 'off' };\n    evenement = { topic: SQL_EVT, payload: ['ventilateur', (vent ? 'ON' : 'OFF') + ' (T=' + temp + ', remplissage=' + taux + '%)'] };\n}\n\n// 5) Sorties : [stats, commande barriere, commande ventilateur, evenement SQL]\nconst stats = { payload: { libres, occupees, taux, temp, hum, complet, devientComplet, vent, critique: (temp >= SEUIL_CRIT) } };\nreturn [stats, cmdBarriere, cmdVent, evenement];",
+        "func": "// ===== Règles SmartCool (zone 1 = places 1 a 3) =====\n// R1 entree + places libres -> ouvrir | R2 complet -> barriere fermee + alerte\n// R3 T > 28 et remplissage >= 60 % -> ventilation ON | R4 T >= 35 -> ON (critique)\n// R5 T < 26 -> OFF | R6 26 <= T <= 28 -> pas de changement (hysteresis)\n// Mode manuel -> pas de commande automatique du ventilateur\nconst SEUIL_ON = 28, SEUIL_OFF = 26, SEUIL_CRIT = 35, TAUX_MIN = 60;\n\nlet places = flow.get('places') || [false, false, false];\nlet temp = flow.get('temp');\nlet hum = flow.get('hum');                 // undefined au debut\nlet vent = flow.get('vent') || false;\nconst auto = flow.get('auto') !== false;       // mode automatique par defaut\n\nlet cmdBarriere = null, cmdVent = null, evenement = null;\nconst SQL_EVT = \"INSERT INTO evenements (type, detail) VALUES (?, ?)\";\n\n// 1) Mise a jour de l'etat selon le message recu\nconst mt = msg.topic.match(/^parking\\/place(\\d)\\/etat$/);\nif (mt) {\n    const i = parseInt(mt[1]) - 1;\n    if (msg.payload && msg.payload.etat && i >= 0 && i < places.length) {\n        places[i] = (msg.payload.etat === 'occupee');\n        flow.set('places', places);\n    }\n} else if (msg.topic === 'parking/zone1/temperature') {\n    if (msg.payload && typeof msg.payload.temperature === 'number') {\n        temp = msg.payload.temperature;\n        flow.set('temp', temp);\n        if (typeof msg.payload.humidite === 'number') { hum = msg.payload.humidite; flow.set('hum', hum); }\n    }\n} else if (msg.topic !== 'parking/entree/detection') {\n    return null;                                  // ignorer les autres topics\n}\n\n// 2) Calculs\nconst occupees = places.filter(p => p).length;\nconst libres = places.length - occupees;\nconst taux = Math.round(100 * occupees / places.length);\nconst complet = (libres === 0);\nconst devientComplet = complet && !flow.get('complet');   // alerte une seule fois\nflow.set('complet', complet);\n\n// 3) Barriere (R1, R2)\nif (msg.topic === 'parking/entree/detection') {\n    if (libres > 0) {\n        cmdBarriere = { topic: 'parking/barriere/commande', payload: 'ouvrir' };\n        evenement = { topic: SQL_EVT, payload: ['barriere', 'ouverture, places libres : ' + libres] };\n    } else {\n        evenement = { topic: SQL_EVT, payload: ['alerte', 'parking complet, barriere fermee'] };\n    }\n}\n\n// 4) Ventilation (R3 a R6) avec hysteresis\nlet nouveau = vent;\nif (temp !== undefined) {\n    if (temp >= SEUIL_CRIT || (temp > SEUIL_ON && taux >= TAUX_MIN)) nouveau = true;\n    else if (temp < SEUIL_OFF) nouveau = false;\n}\nif (auto && nouveau !== vent) {\n    vent = nouveau;\n    flow.set('vent', vent);\n    cmdVent = { topic: 'parking/zone1/ventilation', payload: vent ? 'on' : 'off' };\n    evenement = { topic: SQL_EVT, payload: ['ventilateur', (vent ? 'ON' : 'OFF') + ' (T=' + temp + ', remplissage=' + taux + '%)'] };\n}\n\n// 5) Sorties : [stats, commande barriere, commande ventilateur, evenement SQL]\nconst stats = { payload: { libres, occupees, taux, temp, hum, complet, devientComplet, vent, critique: (temp >= SEUIL_CRIT), places: places.slice(), auto } };\nreturn [stats, cmdBarriere, cmdVent, evenement];",
         "outputs": 4,
         "timeout": 0,
         "noerr": 0,
@@ -319,7 +319,8 @@
         "wires": [
             [
                 "9c2b2023a04529f0",
-                "e19342ab8b27932e"
+                "e19342ab8b27932e",
+                "5c0d2a01b0000004"
             ],
             [
                 "37829016cbbcf733"
@@ -925,7 +926,8 @@
         "y": 740,
         "wires": [
             [
-                "035f452781ad3bd6"
+                "035f452781ad3bd6",
+                "5c0d2a01b0000004"
             ]
         ]
     },
@@ -954,7 +956,8 @@
         "y": 620,
         "wires": [
             [
-                "b4f1e0a1c2d3e402"
+                "b4f1e0a1c2d3e402",
+                "5c0d2a01b0000004"
             ]
         ]
     },
@@ -1070,7 +1073,7 @@
         "type": "function",
         "z": "9fa281bf85e3105b",
         "name": "Prevision temperature",
-        "func": "// Bonus : regression lineaire sur les mesures des 2 dernieres heures,\n// extrapolee a +30 min. Il faut au moins 5 mesures.\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (rows.length < 5) return { payload: 'pas assez de mesures' };\nconst t0 = rows[0].t;\nconst xs = rows.map(r => (r.t - t0) / 60);          // minutes\nconst ys = rows.map(r => Number(r.valeur));\nconst n = xs.length;\nconst mx = xs.reduce((s, v) => s + v, 0) / n;\nconst my = ys.reduce((s, v) => s + v, 0) / n;\nlet num = 0, den = 0;\nfor (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }\nconst pente = den ? num / den : 0;                  // degres par minute\nconst xFutur = xs[n - 1] + 30;\nconst prevu = my + pente * (xFutur - mx);\nconst tendance = pente > 0.01 ? 'en hausse' : (pente < -0.01 ? 'en baisse' : 'stable');\nflow.set('prevision', prevu);\nreturn { payload: prevu.toFixed(1) + ' °C (' + tendance + ')' };",
+        "func": "// Bonus : regression lineaire sur les mesures des 2 dernieres heures,\n// extrapolee a +30 min. Il faut au moins 5 mesures.\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nif (rows.length < 5) return { payload: 'pas assez de mesures' };\nconst t0 = rows[0].t;\nconst xs = rows.map(r => (r.t - t0) / 60);          // minutes\nconst ys = rows.map(r => Number(r.valeur));\nconst n = xs.length;\nconst mx = xs.reduce((s, v) => s + v, 0) / n;\nconst my = ys.reduce((s, v) => s + v, 0) / n;\nlet num = 0, den = 0;\nfor (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }\nconst pente = den ? num / den : 0;                  // degres par minute\nconst xFutur = xs[n - 1] + 30;\nconst brut = my + pente * (xFutur - mx);\nconst dernier = ys[n - 1];\nconst prevu = Math.min(dernier + 10, Math.max(dernier - 10, brut));   // garde-fou : +/- 10 °C\nconst tendance = pente > 0.01 ? 'en hausse' : (pente < -0.01 ? 'en baisse' : 'stable');\nflow.set('prevision', prevu);\nreturn { payload: prevu.toFixed(1) + ' °C (' + tendance + ')' };",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -1081,7 +1084,8 @@
         "y": 900,
         "wires": [
             [
-                "d1a0b0c0e0f00005"
+                "d1a0b0c0e0f00005",
+                "5c0d2a01b0000004"
             ]
         ]
     },
@@ -1108,5 +1112,130 @@
         "x": 2040,
         "y": 900,
         "wires": []
+    },
+    {
+        "id": "5c0d2a01b0000001",
+        "type": "ui-page",
+        "name": "Supervision",
+        "ui": "e0568933f38d3985",
+        "path": "/supervision",
+        "icon": "view-dashboard",
+        "layout": "grid",
+        "theme": "8a7fd1dd65fc1416",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "sc-dark",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "5c0d2a01b0000002",
+        "type": "ui-group",
+        "name": "Supervision",
+        "page": "5c0d2a01b0000001",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "5c0d2a01b0000004",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Vers supervision",
+        "func": "// Fusionne l'etat du parking, la barriere, la prevision et l'historique\n// pour le tableau de bord \"Supervision\" (un seul message complet).\nconst p = msg.payload;\nconst st = context.get('st') || { serie: [] };\nif (Array.isArray(p)) st.historique = p;\nelse if (p && typeof p === 'object' && 'libres' in p) {\n    st.etat = p;\n    if (typeof p.temp === 'number') {\n        const last = st.serie[st.serie.length - 1];\n        if (!last || last.v !== p.temp || Date.now() - last.t > 5000) {\n            st.serie.push({ t: Date.now(), v: p.temp });\n            if (st.serie.length > 120) st.serie.shift();\n        }\n    }\n}\nelse if (p === 'OUVERTE' || p === 'FERMEE') st.barriere = p;\nelse if (typeof p === 'string') st.prevision = p;\nelse return null;\ncontext.set('st', st);\nreturn { payload: st };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1120,
+        "y": 760,
+        "wires": [
+            [
+                "5c0d2a01b0000003"
+            ]
+        ]
+    },
+    {
+        "id": "5c0d2a01b0000003",
+        "type": "ui-template",
+        "z": "9fa281bf85e3105b",
+        "group": "5c0d2a01b0000002",
+        "page": "",
+        "ui": "",
+        "name": "Supervision",
+        "order": 1,
+        "width": "12",
+        "height": "0",
+        "head": "",
+        "format": "<template>\n  <div class=\"sc\">\n    <header class=\"sc-top\">\n      <div class=\"sc-logo\">\n        <svg viewBox=\"0 0 40 40\" width=\"44\" height=\"44\"><rect x=\"2\" y=\"2\" width=\"36\" height=\"36\" rx=\"10\" fill=\"#0f2740\" stroke=\"#38bdf8\" stroke-opacity=\".5\"/><path d=\"M13 27V13h8a5 5 0 0 1 0 10h-8\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"29\" cy=\"28\" r=\"3\" fill=\"#fb923c\"/></svg>\n        <div><b>Smart<span>Cool</span> Parking</b><small>Supervision en temps réel · Zone 1</small></div>\n      </div>\n      <div class=\"sc-top-r\">\n        <span class=\"sc-pill live\"><i></i>EN DIRECT</span>\n        <span class=\"sc-pill\" :class=\"manual ? 'warn' : 'ok'\">{{ manual ? 'Mode manuel' : 'Mode automatique' }}</span>\n        <span class=\"sc-clock\">{{ clock }}</span>\n      </div>\n    </header>\n\n    <div v-if=\"etat.complet\" class=\"sc-alert\"><span>⛔</span><b>PARKING COMPLET</b> La barrière reste fermée (règle R2)</div>\n    <div v-if=\"etat.critique\" class=\"sc-alert crit\"><span>🔥</span><b>TEMPÉRATURE CRITIQUE</b> {{ fmt(temp) }} °C · ventilation forcée (R4)</div>\n\n    <section class=\"sc-kpis\">\n      <div class=\"sc-card kpi\">\n        <div class=\"k\">Places libres</div>\n        <div class=\"v\" :class=\"libres === 0 ? 'red' : 'grn'\">{{ libres }}<small> / 3</small></div>\n        <div class=\"slots\"><div v-for=\"(o, i) in places\" :key=\"i\" class=\"slot\" :class=\"{ occ: o }\"><i></i>P{{ i + 1 }}</div></div>\n      </div>\n      <div class=\"sc-card kpi ring\">\n        <div>\n          <div class=\"k\">Taux de remplissage</div>\n          <div class=\"v\">{{ taux }}<small> %</small></div>\n          <div class=\"sub\">{{ 3 - libres }} véhicule{{ 3 - libres > 1 ? 's' : '' }} garé{{ 3 - libres > 1 ? 's' : '' }}</div>\n        </div>\n        <svg viewBox=\"0 0 120 120\" width=\"112\" height=\"112\">\n          <circle cx=\"60\" cy=\"60\" r=\"50\" fill=\"none\" stroke=\"#16304a\" stroke-width=\"12\"/>\n          <circle cx=\"60\" cy=\"60\" r=\"50\" fill=\"none\" :stroke=\"tauxColor\" stroke-width=\"12\" stroke-linecap=\"round\" :stroke-dasharray=\"314.16\" :stroke-dashoffset=\"314.16 * (1 - taux / 100)\" transform=\"rotate(-90 60 60)\" class=\"arc\"/>\n        </svg>\n      </div>\n      <div class=\"sc-card kpi\">\n        <div class=\"k\">Température</div>\n        <div class=\"v\" :class=\"temp !== null && temp > 28 ? 'hot' : ''\">{{ fmt(temp) }}<small> °C</small></div>\n        <div class=\"sub\">Humidité {{ hum === null ? '—' : hum + ' %' }} · seuil 28 °C</div>\n        <div class=\"sub prev\">Prévision +30 min : <b>{{ prevision }}</b></div>\n      </div>\n      <div class=\"sc-card kpi icon\">\n        <div>\n          <div class=\"k\">Ventilateur</div>\n          <div class=\"v\" :class=\"vent ? 'cool' : 'off'\">{{ vent ? 'ON' : 'OFF' }}</div>\n          <div class=\"sub\">{{ vent ? 'Zone 1 ventilée' : 'À l’arrêt' }}</div>\n        </div>\n        <svg viewBox=\"0 0 80 80\" width=\"84\" height=\"84\" :class=\"{ spin: vent }\" class=\"fan\">\n          <circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#0d2136\" :stroke=\"vent ? '#38bdf8' : '#2a4562'\" stroke-width=\"3\"/>\n          <g class=\"blades\" :fill=\"vent ? '#38bdf8' : '#3b5a7a'\"><path d=\"M40 10c12 6 12 20 0 30-12-10-12-24 0-30z\"/><path d=\"M66 55c-11 8-24 2-26-15 15-6 28 2 26 15z\"/><path d=\"M14 55c-2-13 11-21 26-15-2 17-15 23-26 15z\"/></g>\n          <circle cx=\"40\" cy=\"40\" r=\"6\" fill=\"#e8f0f7\"/>\n        </svg>\n      </div>\n      <div class=\"sc-card kpi icon\">\n        <div>\n          <div class=\"k\">Barrière</div>\n          <div class=\"v\" :class=\"barriere ? 'grn' : 'off'\">{{ barriere ? 'Ouverte' : 'Fermée' }}</div>\n          <div class=\"sub\">Servo SG90 · entrée</div>\n        </div>\n        <svg viewBox=\"0 0 90 70\" width=\"92\" height=\"72\">\n          <rect x=\"8\" y=\"30\" width=\"14\" height=\"34\" rx=\"3\" fill=\"#facc15\"/>\n          <g class=\"arm\" :class=\"{ open: barriere }\"><rect x=\"15\" y=\"30\" width=\"70\" height=\"8\" rx=\"4\" fill=\"#f8fafc\"/><rect x=\"29\" y=\"30\" width=\"10\" height=\"8\" fill=\"#ef4444\"/><rect x=\"51\" y=\"30\" width=\"10\" height=\"8\" fill=\"#ef4444\"/><rect x=\"73\" y=\"30\" width=\"10\" height=\"8\" fill=\"#ef4444\"/></g>\n          <circle cx=\"15\" cy=\"30\" r=\"5\" :fill=\"etat.complet ? '#ef4444' : '#22c55e'\"/>\n        </svg>\n      </div>\n    </section>\n\n    <section class=\"sc-main\">\n      <div class=\"sc-card\">\n        <div class=\"sc-h\"><b>Plan du parking</b><span>Capteurs ultrason HC-SR04 · LED par place</span></div>\n        <svg viewBox=\"0 0 600 300\" class=\"plan\">\n          <defs><linearGradient id=\"scCar\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f8fafc\"/><stop offset=\"1\" stop-color=\"#9fb3c8\"/></linearGradient></defs>\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"300\" rx=\"16\" fill=\"#0b1826\"/>\n          <rect x=\"0\" y=\"200\" width=\"600\" height=\"70\" fill=\"#102236\"/>\n          <line x1=\"20\" y1=\"235\" x2=\"580\" y2=\"235\" stroke=\"#2e5476\" stroke-width=\"3\" stroke-dasharray=\"18 14\"/>\n          <g v-for=\"(o, i) in places\" :key=\"'p' + i\" :transform=\"'translate(' + (150 + i * 140) + ' 0)'\">\n            <rect x=\"0\" y=\"24\" width=\"130\" height=\"168\" rx=\"6\" :fill=\"o ? 'rgba(239,68,68,.10)' : 'rgba(34,197,94,.08)'\" :stroke=\"o ? '#ef4444' : '#22c55e'\" stroke-opacity=\".55\" stroke-width=\"2\"/>\n            <rect x=\"45\" y=\"12\" width=\"40\" height=\"12\" rx=\"3\" fill=\"#1d4ed8\"/>\n            <circle cx=\"112\" cy=\"18\" r=\"7\" :fill=\"o ? '#ef4444' : '#22c55e'\" class=\"led\"/>\n            <text x=\"65\" y=\"176\" text-anchor=\"middle\" fill=\"#5f7690\" font-size=\"18\" font-weight=\"700\">P{{ i + 1 }}</text>\n            <g v-if=\"o\" class=\"car\"><rect x=\"30\" y=\"44\" width=\"70\" height=\"112\" rx=\"16\" fill=\"url(#scCar)\"/><rect x=\"38\" y=\"72\" width=\"54\" height=\"30\" rx=\"6\" fill=\"#0f1b2b\" opacity=\".75\"/><rect x=\"40\" y=\"122\" width=\"50\" height=\"16\" rx=\"5\" fill=\"#0f1b2b\" opacity=\".5\"/></g>\n          </g>\n          <g transform=\"translate(70 200)\">\n            <rect x=\"-10\" y=\"-14\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#facc15\"/>\n            <g class=\"arm2\" :class=\"{ open: barriere }\"><rect x=\"0\" y=\"-8\" width=\"8\" height=\"74\" rx=\"4\" fill=\"#f8fafc\"/><rect x=\"0\" y=\"12\" width=\"8\" height=\"10\" fill=\"#ef4444\"/><rect x=\"0\" y=\"40\" width=\"8\" height=\"10\" fill=\"#ef4444\"/></g>\n          </g>\n          <text x=\"70\" y=\"180\" text-anchor=\"middle\" fill=\"#5f7690\" font-size=\"14\">Entrée</text>\n          <g transform=\"translate(70 90)\">\n            <rect x=\"-34\" y=\"-30\" width=\"68\" height=\"60\" rx=\"10\" fill=\"#10233a\" stroke=\"#fb923c\" stroke-opacity=\".5\"/>\n            <text x=\"0\" y=\"-8\" text-anchor=\"middle\" fill=\"#9fb3c8\" font-size=\"12\">DHT22</text>\n            <text x=\"0\" y=\"16\" text-anchor=\"middle\" :fill=\"temp !== null && temp > 28 ? '#fb923c' : '#e8f0f7'\" font-size=\"20\" font-weight=\"700\">{{ fmt(temp) }}°</text>\n          </g>\n        </svg>\n      </div>\n      <div class=\"sc-card\">\n        <div class=\"sc-h\"><b>Température · zone 1</b><span>Hystérésis : ON au-dessus de 28 °C, OFF sous 26 °C</span></div>\n        <svg viewBox=\"0 0 640 260\" class=\"chart\">\n          <defs><linearGradient id=\"scArea\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" :stop-color=\"lastHot ? '#fb923c' : '#38bdf8'\" stop-opacity=\".35\"/><stop offset=\"1\" :stop-color=\"lastHot ? '#fb923c' : '#38bdf8'\" stop-opacity=\"0\"/></linearGradient></defs>\n          <rect :x=\"cx0\" :y=\"Y(chart.max)\" :width=\"cx1 - cx0\" :height=\"Math.max(0, Y(28) - Y(chart.max))\" fill=\"rgba(251,146,60,.07)\"/>\n          <rect :x=\"cx0\" :y=\"Y(28)\" :width=\"cx1 - cx0\" :height=\"Y(26) - Y(28)\" fill=\"rgba(148,163,184,.07)\"/>\n          <g v-for=\"v in chart.ticks\" :key=\"'t' + v\"><line :x1=\"cx0\" :x2=\"cx1\" :y1=\"Y(v)\" :y2=\"Y(v)\" stroke=\"#16304a\"/><text :x=\"cx0 - 8\" :y=\"Y(v) + 4\" text-anchor=\"end\" fill=\"#5f7690\" font-size=\"12\">{{ v }}</text></g>\n          <line :x1=\"cx0\" :x2=\"cx1\" :y1=\"Y(28)\" :y2=\"Y(28)\" stroke=\"#fb923c\" stroke-dasharray=\"6 5\" stroke-width=\"1.6\"/>\n          <line :x1=\"cx0\" :x2=\"cx1\" :y1=\"Y(26)\" :y2=\"Y(26)\" stroke=\"#38bdf8\" stroke-dasharray=\"6 5\" stroke-width=\"1.6\"/>\n          <text :x=\"cx1 - 4\" :y=\"Y(28) - 6\" text-anchor=\"end\" fill=\"#fb923c\" font-size=\"12\">28 °C · ON</text>\n          <text :x=\"cx1 - 4\" :y=\"Y(26) + 15\" text-anchor=\"end\" fill=\"#38bdf8\" font-size=\"12\">26 °C · OFF</text>\n          <path v-if=\"chart.area\" :d=\"chart.area\" fill=\"url(#scArea)\"/>\n          <polyline v-if=\"chart.line\" :points=\"chart.line\" fill=\"none\" :stroke=\"lastHot ? '#fb923c' : '#38bdf8'\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n          <circle v-if=\"chart.last\" :cx=\"chart.last[0]\" :cy=\"chart.last[1]\" r=\"6\" :fill=\"lastHot ? '#fb923c' : '#38bdf8'\" class=\"dot\"/>\n          <text v-if=\"!chart.line\" x=\"340\" y=\"135\" text-anchor=\"middle\" fill=\"#5f7690\" font-size=\"16\">En attente des mesures du DHT22…</text>\n          <text :x=\"cx0\" y=\"252\" fill=\"#5f7690\" font-size=\"12\">{{ chart.t0 }}</text>\n          <text :x=\"cx1\" y=\"252\" text-anchor=\"end\" fill=\"#5f7690\" font-size=\"12\">{{ chart.t1 }}</text>\n        </svg>\n      </div>\n    </section>\n\n    <section class=\"sc-bottom\">\n      <div class=\"sc-card\">\n        <div class=\"sc-h\"><b>Commandes</b><span>Le mode manuel passe avant les règles</span></div>\n        <div class=\"toggle\" :class=\"{ on: manual }\" @click=\"setMode\"><i></i><div><b>Mode manuel</b><small>{{ manual ? 'Les règles automatiques sont suspendues' : 'Les règles R1 à R6 pilotent le système' }}</small></div></div>\n        <button class=\"btn\" @click=\"cmd('barriere', 'ouvrir')\">Ouvrir la barrière</button>\n        <div class=\"row\">\n          <button class=\"btn cool\" :disabled=\"!manual\" @click=\"cmd('vent', 'on')\">Ventilateur ON</button>\n          <button class=\"btn ghost\" :disabled=\"!manual\" @click=\"cmd('vent', 'off')\">Ventilateur OFF</button>\n        </div>\n      </div>\n      <div class=\"sc-card\">\n        <div class=\"sc-h\"><b>Historique</b><span>10 derniers événements · MySQL</span></div>\n        <table class=\"hist\">\n          <tr v-for=\"(e, i) in hist\" :key=\"'h' + i\"><td><span class=\"badge\" :class=\"e.type\">{{ e.type }}</span></td><td>{{ e.detail }}</td><td class=\"when\">{{ e.horodatage }}</td></tr>\n          <tr v-if=\"!hist.length\"><td colspan=\"3\" class=\"empty\">Aucun événement pour le moment</td></tr>\n        </table>\n      </div>\n    </section>\n  </div>\n</template>\n\n<script>\nexport default {\n  data () { return { st: {}, clock: '', manual: false, timer: null, cx0: 44, cx1: 628 } },\n  computed: {\n    etat () { return this.st.etat || {} },\n    places () { return Array.isArray(this.etat.places) ? this.etat.places : [false, false, false] },\n    libres () { return typeof this.etat.libres === 'number' ? this.etat.libres : 3 },\n    taux () { return typeof this.etat.taux === 'number' ? this.etat.taux : 0 },\n    temp () { return typeof this.etat.temp === 'number' ? this.etat.temp : null },\n    hum () { return typeof this.etat.hum === 'number' ? Math.round(this.etat.hum) : null },\n    vent () { return !!this.etat.vent },\n    barriere () { return this.st.barriere === 'OUVERTE' },\n    prevision () { return this.st.prevision || '—' },\n    hist () { return Array.isArray(this.st.historique) ? this.st.historique : [] },\n    tauxColor () { return this.taux >= 100 ? '#ef4444' : this.taux >= 60 ? '#fb923c' : '#38bdf8' },\n    lastHot () { return this.temp !== null && this.temp > 28 },\n    chart () {\n      const s = (this.st.serie || []).slice(-60)\n      const vals = s.map(p => p.v)\n      const min = Math.floor(Math.min(20, ...vals) - 1), max = Math.ceil(Math.max(34, ...vals) + 1)\n      const ticks = []; for (let v = Math.ceil(min / 4) * 4; v <= max; v += 4) ticks.push(v)\n      const out = { min, max, ticks, line: '', area: '', last: null, t0: '', t1: '' }\n      if (s.length < 2) return out\n      const X = i => this.cx0 + i / (s.length - 1) * (this.cx1 - this.cx0)\n      const Yv = v => 14 + (max - v) / (max - min) * 218\n      const pts = s.map((p, i) => [X(i), Yv(p.v)])\n      out.line = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')\n      out.area = 'M' + pts[0][0] + ',232 L' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L') + ' L' + pts[pts.length - 1][0] + ',232 Z'\n      out.last = pts[pts.length - 1]\n      const hm = t => new Date(t).toLocaleTimeString('fr-FR')\n      out.t0 = hm(s[0].t); out.t1 = hm(s[s.length - 1].t)\n      return out\n    }\n  },\n  watch: {\n    msg: {\n      handler (m) {\n        if (!m || !m.payload || typeof m.payload !== 'object') return\n        this.st = m.payload\n        if (m.payload.etat && typeof m.payload.etat.auto === 'boolean') this.manual = !m.payload.etat.auto\n      },\n      immediate: true\n    }\n  },\n  mounted () { this.tick(); this.timer = setInterval(this.tick, 1000) },\n  unmounted () { clearInterval(this.timer) },\n  methods: {\n    Y (v) { const c = this.chart; return 14 + (c.max - v) / (c.max - c.min) * 218 },\n    fmt (v) { return v === null || v === undefined ? '—' : Number(v).toFixed(1) },\n    tick () { this.clock = new Date().toLocaleTimeString('fr-FR') },\n    cmd (topic, payload) { this.send({ topic, payload }) },\n    setMode () { this.manual = !this.manual; this.send({ topic: 'mode', payload: this.manual }) }\n  }\n}\n</script>\n\n<style>\nbody:has(.sc) .v-application, body:has(.sc) .v-main, body:has(.sc) .nrdb-layout--grid { background: #071019 !important; }\nbody:has(.sc) .v-app-bar { background: #0a1724 !important; color: #e8f0f7 !important; box-shadow: none !important; border-bottom: 1px solid #16304a; }\n.nrdb-ui-group:has(.sc), .v-card:has(.sc) { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }\n.sc { --line: #1b3550; --card: #0d1d2e; --mut: #8aa4c0; color: #e8f0f7; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; gap: 18px; padding: 6px 2px 24px; }\n.sc b { font-weight: 600; }\n.sc-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }\n.sc-logo { display: flex; align-items: center; gap: 14px; }\n.sc-logo b { display: block; font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 26px; letter-spacing: .3px; }\n.sc-logo b span { color: #38bdf8; }\n.sc-logo small { color: var(--mut); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; }\n.sc-top-r { display: flex; align-items: center; gap: 10px; }\n.sc-pill { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: #0b1a29; color: var(--mut); display: inline-flex; align-items: center; gap: 8px; }\n.sc-pill.live { color: #86efac; border-color: rgba(34, 197, 94, .4); }\n.sc-pill.live i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: scPulse 1.6s infinite; }\n.sc-pill.ok { color: #7dd3fc; border-color: rgba(56, 189, 248, .4); }\n.sc-pill.warn { color: #fdba74; border-color: rgba(251, 146, 60, .5); }\n.sc-clock { font-family: Consolas, monospace; font-size: 18px; color: #cfe0f0; padding-left: 6px; }\n.sc-alert { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: linear-gradient(90deg, rgba(239, 68, 68, .22), rgba(239, 68, 68, .06)); border: 1px solid rgba(239, 68, 68, .55); color: #fecaca; font-size: 15px; animation: scGlow 2s infinite; }\n.sc-alert b { color: #fff; letter-spacing: 2px; font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 17px; }\n.sc-alert.crit { background: linear-gradient(90deg, rgba(251, 146, 60, .25), rgba(251, 146, 60, .06)); border-color: rgba(251, 146, 60, .6); color: #fed7aa; }\n.sc-card { background: linear-gradient(180deg, #0f2236, #0b1a2a); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }\n.sc-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }\n.kpi .k { font-size: 12px; color: var(--mut); text-transform: uppercase; letter-spacing: 1.6px; }\n.kpi .v { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 44px; font-weight: 700; line-height: 1.1; margin: 6px 0 4px; }\n.kpi .v small { font-size: 18px; color: var(--mut); font-weight: 400; }\n.kpi .sub { font-size: 13px; color: var(--mut); }\n.kpi .prev { margin-top: 4px; } .kpi .prev b { color: #cfe0f0; }\n.kpi.ring, .kpi.icon { display: flex; justify-content: space-between; align-items: center; gap: 10px; }\n.arc { transition: stroke-dashoffset .8s ease, stroke .4s; }\n.grn { color: #22c55e; } .red { color: #ef4444; } .hot { color: #fb923c; } .cool { color: #38bdf8; } .off { color: #94a3b8; }\n.slots { display: flex; gap: 8px; margin-top: 8px; }\n.slot { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 7px 0; border-radius: 9px; background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .45); color: #86efac; }\n.slot i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }\n.slot.occ { background: rgba(239, 68, 68, .12); border-color: rgba(239, 68, 68, .5); color: #fca5a5; }\n.slot.occ i { background: #ef4444; box-shadow: 0 0 8px #ef4444; }\n.fan .blades { transform-origin: 40px 40px; }\n.fan.spin .blades { animation: scSpin .7s linear infinite; }\n.arm { transform-origin: 15px 34px; transition: transform .8s cubic-bezier(.3, .7, .2, 1); }\n.arm.open { transform: rotate(-78deg); }\n.arm2 { transform-origin: 4px -4px; transition: transform .8s cubic-bezier(.3, .7, .2, 1); }\n.arm2.open { transform: rotate(-80deg); }\n.sc-main { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }\n.sc-bottom { display: grid; grid-template-columns: .8fr 1.35fr; gap: 16px; }\n.sc-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }\n.sc-h b { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 18px; }\n.sc-h span { font-size: 12px; color: var(--mut); }\n.plan, .chart { width: 100%; height: auto; display: block; }\n.car { animation: scIn .5s ease; }\n.led { filter: drop-shadow(0 0 6px currentColor); }\n.dot { animation: scPulseDot 1.6s infinite; }\n.toggle { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #0a1826; cursor: pointer; margin-bottom: 12px; user-select: none; }\n.toggle i { flex: none; width: 46px; height: 26px; border-radius: 999px; background: #1e3a56; position: relative; transition: background .25s; }\n.toggle i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #e8f0f7; transition: transform .25s; }\n.toggle.on i { background: #fb923c; } .toggle.on i::after { transform: translateX(20px); }\n.toggle b { display: block; font-size: 15px; } .toggle small { color: var(--mut); font-size: 12px; }\n.sc .btn { width: 100%; border: 0; border-radius: 12px; padding: 13px 16px; font: 600 15px 'Segoe UI', sans-serif; color: #04121f; background: linear-gradient(90deg, #facc15, #fb923c); cursor: pointer; transition: transform .1s, filter .2s, opacity .2s; }\n.sc .btn:hover { filter: brightness(1.08); } .sc .btn:active { transform: scale(.98); }\n.sc .btn.cool { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }\n.sc .btn.ghost { background: #12283f; color: #cfe0f0; border: 1px solid var(--line); }\n.sc .btn:disabled { opacity: .35; cursor: not-allowed; }\n.sc .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }\n.hist { width: 100%; border-collapse: collapse; font-size: 14px; }\n.hist td { padding: 9px 8px; border-top: 1px solid #142c44; color: #d6e2ee; }\n.hist tr:first-child td { border-top: 0; }\n.hist .when { color: var(--mut); font-family: Consolas, monospace; font-size: 12.5px; text-align: right; white-space: nowrap; }\n.hist .empty { color: var(--mut); text-align: center; padding: 26px; }\n.badge { display: inline-block; min-width: 92px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(56, 189, 248, .14); color: #7dd3fc; }\n.badge.alerte { background: rgba(239, 68, 68, .16); color: #fca5a5; }\n.badge.ventilateur { background: rgba(251, 146, 60, .16); color: #fdba74; }\n.badge.barriere { background: rgba(34, 197, 94, .14); color: #86efac; }\n@keyframes scSpin { to { transform: rotate(360deg); } }\n@keyframes scPulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .7); } 70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }\n@keyframes scPulseDot { 50% { r: 9; opacity: .7; } }\n@keyframes scGlow { 50% { box-shadow: 0 0 24px rgba(239, 68, 68, .25); } }\n@keyframes scIn { from { opacity: 0; transform: translateY(30px); } }\n@media (max-width: 1300px) { .sc-kpis { grid-template-columns: repeat(3, 1fr); } .sc-main, .sc-bottom { grid-template-columns: 1fr; } }\n@media (max-width: 700px) { .sc-kpis { grid-template-columns: 1fr 1fr; } }\n</style>\n",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1340,
+        "y": 760,
+        "wires": [
+            [
+                "5c0d2a01b0000005"
+            ]
+        ]
+    },
+    {
+        "id": "5c0d2a01b0000005",
+        "type": "function",
+        "z": "9fa281bf85e3105b",
+        "name": "Commandes supervision",
+        "func": "// Boutons du tableau de bord \"Supervision\" -> memes chemins que les anciens boutons\nif (msg.topic === 'barriere') return [{ topic: 'parking/barriere/commande', payload: 'ouvrir' }, null, null];\nif (msg.topic === 'vent') return [null, { payload: msg.payload === 'on' ? 'on' : 'off' }, null];\nif (msg.topic === 'mode') return [null, null, { payload: msg.payload === true }];\nreturn null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1570,
+        "y": 760,
+        "wires": [
+            [
+                "37829016cbbcf733"
+            ],
+            [
+                "5a28636b1e2c6859"
+            ],
+            [
+                "f9345501b98f4f59"
+            ]
+        ]
     }
 ]

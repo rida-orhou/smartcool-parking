@@ -155,6 +155,15 @@ iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;ba
 .step.on .n{color:var(--cool)}
 .step.h.on{border-color:var(--heat);background:linear-gradient(90deg,rgba(251,146,60,.16),rgba(16,35,58,.95))}.step.h.on .n{color:var(--heat)}
 .step.done .n{color:var(--ok)}
+
+#s7 .tb span{margin-left:14px;font:14px Consolas,monospace;color:#7c93ab;background:#0a1826;border-radius:6px;padding:3px 12px}
+#s7 .frame img{object-fit:contain;object-position:top center}
+#s7 .browser .shot{background:#071019}
+#s9{justify-content:center}
+#s9 .end3d{position:absolute;inset:0;z-index:0;opacity:.6;-webkit-mask-image:radial-gradient(ellipse at 70% 55%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 70% 55%,#000 30%,transparent 75%)}
+#s9 .endbox{position:relative;z-index:2}
+#s9 .t{font-family:var(--disp);font-size:150px;font-weight:700;line-height:.95;letter-spacing:-3px}
+#s9 .repo{margin-top:46px;display:inline-flex;align-items:center;gap:14px;font-size:24px;color:#cfe0f0;background:rgba(8,19,31,.75);border:1px solid var(--line);border-radius:999px;padding:12px 24px}
 </style>
 </head>
 <body>
@@ -361,11 +370,11 @@ iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;ba
   <div class="eyebrow a">06 · Réalisation · Application</div>
   <h2 class="a d1">Le tableau de bord, <span class="grad">en temps réel</span></h2>
   <div class="figs">
-    <div class="fig a d2"><div class="frame browser"><div class="tb"><i></i><i></i><i></i></div><div class="shot"><img src="img/fig09a-dashboard.png" alt="Tableau de bord avec trois places libres"></div></div><div class="cap"><b>LIBRE</b> jauges des places et du taux de remplissage</div></div>
-    <div class="fig a d3"><div class="frame browser"><div class="tb"><i></i><i></i><i></i></div><div class="shot"><img src="img/fig09b-complet.png" alt="Tableau de bord en état parking complet avec courbe de température"></div></div><div class="cap"><b>COMPLET</b> alerte, barrière fermée, courbe de température</div></div>
+    <div class="fig a d2"><div class="frame browser"><div class="tb"><i></i><i></i><i></i><span>localhost:1880/dashboard/supervision</span></div><div class="shot"><img src="img/dash-libre.png" alt="Tableau de bord Supervision : 1 place libre, barrière ouverte, courbe de température"></div></div><div class="cap"><b>EN SERVICE</b> 1 place libre, barrière ouverte, 27,4 °C</div></div>
+    <div class="fig a d3"><div class="frame browser"><div class="tb"><i></i><i></i><i></i><span>localhost:1880/dashboard/supervision</span></div><div class="shot"><img src="img/dash-complet.png" alt="Tableau de bord Supervision : parking complet, ventilateur allumé à 30,6 °C"></div></div><div class="cap"><b>COMPLET</b> alerte R2, 30,6 °C → ventilation ON (R3)</div></div>
   </div>
   <div class="callouts a d4"><span class="chip">Places libres · taux</span><span class="chip">État de la barrière</span><span class="chip">Température · humidité · prévision</span><span class="chip h">Alerte « COMPLET »</span><span class="chip">Mode manuel</span><span class="chip">Historique MySQL</span></div>
-  <aside class="notes" data-who="RIDA · 40 s">Le tableau de bord est fait avec Node-RED Dashboard et protégé par un login. À gauche, trois places libres : on voit les jauges des places libres et du taux de remplissage. À droite, le parking est complet : l’alerte s’affiche et la barrière reste fermée. On voit aussi la courbe de température, l’humidité, la prévision, l’état du ventilateur, l’historique, et les boutons du mode manuel. [Démo en direct si le montage marche, sinon lancer la vidéo.]</aside>
+  <aside class="notes" data-who="RIDA · 40 s">Voici notre tableau de bord de supervision, développé dans Node-RED Dashboard avec un composant Vue sur mesure, et protégé par un login. En haut, les indicateurs en temps réel : places libres, taux de remplissage, température avec la prévision à 30 minutes, ventilateur et barrière. Au centre, le plan du parking et la courbe de température avec les seuils de 26 et 28 degrés. En bas, les commandes du mode manuel et l’historique enregistré dans MySQL. À gauche, le parking est en service ; à droite, il est complet : l’alerte s’affiche, et comme il fait plus de 28 degrés, la ventilation est allumée. [Démo en direct si le montage marche.]</aside>
 </section>
 
 <!-- 8 · SÉCURITÉ ET TESTS -->
@@ -402,32 +411,13 @@ iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;ba
 
 <!-- 9 · BILAN -->
 <section class="slide" id="s9">
-  <div class="eyebrow a">08 · Bilan</div>
-  <h2 class="a d1">Ce que nous avons réalisé, <span class="grad">et la suite</span></h2>
-  <div class="cols">
-    <div class="card a d2">
-      <h3 style="color:var(--cool)">Réalisé</h3>
-      <div class="list">
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Chaîne complète : capteurs, ESP32, MQTT, Node-RED, MySQL, tableau de bord</div>
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Six règles avec hystérésis, testées automatiquement</div>
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Sécurité : mot de passe, TLS, login</div>
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Bonus : prévision de la température à +30 min</div>
-      </div>
-    </div>
-    <div class="card a d3">
-      <h3 style="color:var(--heat)">Perspectives</h3>
-      <div class="list">
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Plusieurs zones, chacune avec son capteur et son ventilateur</div>
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Prévision du taux de remplissage</div>
-        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Application mobile avec notifications</div>
-      </div>
-    </div>
+  <div class="end3d"><iframe class="live" data-src="parking-3d.html?orbit=1" tabindex="-1" title="Maquette 3D du parking"></iframe></div>
+  <div class="endbox">
+    <div class="eyebrow a">SmartCool Parking · Groupe 30</div>
+    <div class="t a d1">Merci.<br><span class="grad">Vos questions ?</span></div>
+    <div class="repo a d2"><span class="pulse"></span>github.com/rida-orhou/smartcool-parking</div>
   </div>
-  <div class="thanks a d4">
-    <div class="t">Merci.<br><span class="grad">Vos questions ?</span></div>
-    <div class="repo">github.com/rida-orhou/smartcool-parking</div>
-  </div>
-  <aside class="notes" data-who="RIDA · 25 s">Pour conclure, nous avons réalisé une chaîne IoT complète, des capteurs jusqu’au tableau de bord, avec six règles testées, une sécurité à trois niveaux, et une prévision de la température en bonus. Comme suite, on pourrait gérer plusieurs zones, prévoir le remplissage et créer une application mobile. Merci de votre attention, nous sommes prêts pour vos questions.</aside>
+  <aside class="notes" data-who="RIDA · 15 s">Pour conclure : SmartCool Parking est une chaîne IoT complète, des capteurs jusqu’au tableau de bord, avec des règles testées, une sécurité à trois niveaux et une prévision de la température. Merci de votre attention, nous sommes prêts pour vos questions.</aside>
 </section>
 
 </div>
