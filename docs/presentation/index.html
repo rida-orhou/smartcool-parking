@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartCool Parking · Soutenance PFM IoT · Groupe 30</title>
+<style>
+:root{
+  --bg:#08131F; --bg2:#0C1B2A; --card:#10233A; --line:#1E3A56;
+  --txt:#E8F0F7; --mut:#9FB3C8; --cool:#38BDF8; --cool2:#0EA5E9;
+  --heat:#FB923C; --hot:#F43F5E; --ok:#22C55E; --warn:#FACC15;
+  --disp:'Bahnschrift','Segoe UI',system-ui,sans-serif;
+  --text:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03080E;overflow:hidden;font-family:var(--text);color:var(--txt)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:96px 120px 120px;background:radial-gradient(1200px 700px at 85% -10%,rgba(56,189,248,.10),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(251,146,60,.08),transparent 60%),var(--bg);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .45s ease}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,189,248,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at 70% 30%,#000 0%,transparent 75%)}
+.slide>*{position:relative;z-index:1}
+
+/* typo */
+.eyebrow{font-family:var(--disp);font-size:24px;letter-spacing:5px;text-transform:uppercase;color:var(--cool);display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.eyebrow::before{content:"";width:48px;height:3px;background:linear-gradient(90deg,var(--cool),var(--heat))}
+h1{font-family:var(--disp);font-weight:700;font-size:150px;line-height:.95;letter-spacing:-3px}
+h2{font-family:var(--disp);font-weight:700;font-size:64px;line-height:1.05;letter-spacing:-1px}
+h3{font-family:var(--disp);font-weight:600;font-size:32px;line-height:1.15}
+p{font-size:26px;line-height:1.45;color:var(--mut)}
+b,strong{color:var(--txt);font-weight:600}
+.grad{background:linear-gradient(90deg,var(--cool) 0%,#7DD3FC 45%,var(--heat) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:Consolas,'Cascadia Mono','Courier New',monospace}
+
+/* chrome */
+#bar{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--cool),var(--heat));z-index:50;transition:width .4s ease}
+.foot{position:absolute;left:120px;right:120px;bottom:44px;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:#5F7690;z-index:2}
+.foot .brand{display:flex;align-items:center;gap:12px;font-family:var(--disp);letter-spacing:2px}
+.foot .dot{width:10px;height:10px;border-radius:50%;background:var(--cool);box-shadow:0 0 12px var(--cool)}
+#hud{position:fixed;right:18px;top:14px;z-index:60;display:flex;gap:10px;font:600 14px var(--text);color:#7C93AB}
+#hud span{background:rgba(8,19,31,.85);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#timer.run{color:var(--cool)} #timer.low{color:var(--warn)} #timer.over{color:var(--hot)}
+#notes{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);width:min(1100px,92vw);max-height:38vh;overflow:auto;background:rgba(6,14,24,.96);border:1px solid var(--line);border-left:4px solid var(--heat);border-radius:12px;padding:18px 22px;font-size:17px;line-height:1.5;color:#D6E2EE;z-index:70;display:none;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#notes.show{display:block}
+#notes .who{font:700 13px var(--text);letter-spacing:2px;color:var(--heat);margin-bottom:6px}
+#help{position:fixed;left:18px;bottom:14px;z-index:60;font:13px var(--text);color:#4F6680}
+aside.notes{display:none}
+
+/* animation */
+.a{opacity:0;transform:translateY(26px)}
+body.shot .slide,body.shot .a,body.shot .draw{transition:none!important;animation:none!important;opacity:1;transform:none;stroke-dashoffset:0}
+.slide.active .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.slide.active .a.d1{animation-delay:.12s}.slide.active .a.d2{animation-delay:.24s}.slide.active .a.d3{animation-delay:.36s}
+.slide.active .a.d4{animation-delay:.48s}.slide.active .a.d5{animation-delay:.6s}.slide.active .a.d6{animation-delay:.72s}.slide.active .a.d7{animation-delay:.84s}
+@keyframes rise{to{opacity:1;transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .draw{animation:draw 2.2s .5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* cards */
+.card{background:linear-gradient(180deg,rgba(16,35,58,.95),rgba(12,27,42,.95));border:1px solid var(--line);border-radius:22px;padding:36px}
+.chip{display:inline-flex;align-items:center;gap:10px;font:600 20px var(--text);color:var(--txt);background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:8px 18px}
+.chip.h{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.4)}
+.ico{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35)}
+.ico.h{background:rgba(251,146,60,.12);border-color:rgba(251,146,60,.4)}
+.ico svg{width:34px;height:34px}
+
+/* cover */
+#s1 .cover{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;flex:1}
+#s1 .sub{font-family:var(--disp);font-size:44px;color:var(--txt);margin-top:28px;font-weight:300}
+#s1 .team{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;max-width:900px}
+#s1 .team div{font-size:24px;color:var(--txt)} #s1 .team small{display:block;font-size:18px;color:var(--mut);letter-spacing:1px}
+#s1 .meta{margin-top:40px;font-size:20px;color:#6E86A0}
+
+/* problem */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px}
+.three .card{display:flex;flex-direction:column;gap:18px;min-height:360px}
+.big-word{font-family:var(--disp);font-size:58px;font-weight:700}
+.goal{margin-top:44px;display:flex;align-items:center;gap:22px;padding:26px 34px;border-radius:18px;background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(251,146,60,.10));border:1px solid rgba(56,189,248,.3)}
+.goal p{color:var(--txt);font-size:27px}
+
+/* solution */
+#s3 .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;flex:1;margin-top:36px;min-height:0}
+#scene{width:100%;height:100%}
+.status{display:flex;flex-direction:column;gap:16px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:20px 26px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:24px;color:var(--mut);transition:border-color .3s,box-shadow .3s}
+.stat b{font-family:var(--disp);font-size:34px;transition:color .3s}
+.stat.on{border-color:var(--heat);box-shadow:0 0 0 1px var(--heat),0 0 30px rgba(251,146,60,.25)}
+.rule-flag{font:700 20px var(--text);letter-spacing:1px;color:var(--heat);min-height:30px;padding-left:4px;transition:opacity .3s}
+
+/* archi */
+#s4 svg{width:100%;flex:1;margin-top:20px}
+.topics{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.topics .chip{font-family:Consolas,'Courier New',monospace;font-size:19px;font-weight:400}
+
+/* rules */
+#s5 .wrap{display:grid;grid-template-columns:1.35fr .65fr;gap:44px;flex:1;margin-top:30px;min-height:0}
+#s5 svg{width:100%;height:100%}
+.rules{display:flex;flex-direction:column;gap:16px}
+.rule{display:grid;grid-template-columns:100px 1fr;gap:16px;align-items:start;padding:18px 22px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.rule .id{font-family:var(--disp);font-weight:700;font-size:30px;color:var(--cool)}
+.rule.h .id{color:var(--heat)} .rule.r .id{color:var(--hot)}
+.rule p{font-size:21px;line-height:1.35} .rule p b{display:block;font-size:22px;margin-bottom:2px}
+
+/* figures */
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1;margin-top:40px;min-height:0}
+.fig{display:flex;flex-direction:column;gap:16px;min-height:0}
+.frame{flex:1;min-height:0;border-radius:20px;overflow:hidden;background:#0B1826;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);display:flex}
+.frame.light{background:#F3F6F8}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.frame .tb{height:34px;background:#0F2033;display:flex;align-items:center;gap:8px;padding:0 14px;flex:none}
+.frame .tb i{width:12px;height:12px;border-radius:50%;background:#2A4562}
+.cap{display:flex;gap:14px;align-items:baseline;font-size:22px;color:var(--mut)}
+.cap b{font-family:var(--disp);color:var(--cool);letter-spacing:1px}
+.browser{flex-direction:column}
+.browser .shot{flex:1;min-height:0;background:#F3F6F8}
+.callouts{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+
+/* security */
+.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:56px}
+.sec .card{display:flex;flex-direction:column;gap:18px}
+.proof{font-family:Consolas,'Courier New',monospace;font-size:19px;color:#7DD3FC;background:#071320;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.proof.bad{color:#FDA4AF}
+.tests{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center;padding:34px 44px}
+.count{font-family:var(--disp);font-size:150px;font-weight:700;line-height:.9}
+.ticks{display:grid;grid-template-columns:repeat(15,1fr);gap:10px;margin-top:20px}
+.ticks i{height:16px;border-radius:4px;background:#1C3550;transition:background .25s,box-shadow .25s}
+.ticks i.ok{background:var(--ok);box-shadow:0 0 12px rgba(34,197,94,.5)}
+
+/* bilan */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px}
+.list{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.li{display:flex;gap:18px;align-items:flex-start;font-size:26px;color:var(--txt);line-height:1.35}
+.li svg{flex:none;width:30px;height:30px;margin-top:3px}
+.thanks{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
+.thanks .t{font-family:var(--disp);font-size:84px;font-weight:700;line-height:1}
+.repo{font-family:Consolas,'Courier New',monospace;font-size:22px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- 1 · COUVERTURE -->
+<section class="slide" id="s1">
+  <div class="cover">
+    <div>
+      <div class="eyebrow a">PFM Internet des Objets · FSS Semlalia</div>
+      <h1 class="a d1">SmartCool<br><span class="grad">Parking</span></h1>
+      <div class="sub a d2">Le parking qui compte ses places<br>et ne ventile que si nécessaire.</div>
+      <div class="team a d3">
+        <div>Rida ORHOU<small>CHEF DE PROJET · APPLICATION</small></div>
+        <div>Mohamed Adam EZERRAH<small>PERCEPTION · MAQUETTE</small></div>
+        <div>Abdelmajid OUAMI<small>RÉSEAU · SÉCURITÉ</small></div>
+        <div>Marouane YAHIA<small>TRAITEMENT · BASE DE DONNÉES</small></div>
+      </div>
+      <div class="meta a d4">Groupe 30 · Licence SI, 3ème année · Encadrants : Pr. GRIF Abdelali, Pr. SATIF Amal, Pr. ABOUHILAL Abdelmoula · Décembre 2026</div>
+    </div>
+    <svg class="a d2" style="overflow:visible" viewBox="0 0 760 760" aria-label="Illustration : vue de dessus d’un parking connecté, places libres et occupées, ondes de ventilation">
+      <defs>
+        <radialGradient id="glowH" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FB923C" stop-opacity=".55"/><stop offset="1" stop-color="#FB923C" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glowC" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#38BDF8" stop-opacity=".45"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="carG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#9FB3C8"/></linearGradient>
+      </defs>
+      <circle cx="560" cy="250" r="260" fill="url(#glowH)"><animate attributeName="r" values="230;270;230" dur="5s" repeatCount="indefinite"/></circle>
+      <circle cx="200" cy="560" r="240" fill="url(#glowC)"/>
+      <g transform="translate(380 380) rotate(-28) translate(-300 -300)">
+        <rect x="0" y="0" width="600" height="600" rx="40" fill="#0D1F31" stroke="#1E3A56" stroke-width="3"/>
+        <g stroke="#2E5476" stroke-width="4" stroke-dasharray="18 14"><line x1="300" y1="30" x2="300" y2="570"/></g>
+        <g stroke="#3A6488" stroke-width="5">
+          <path d="M40 40 H260 M40 170 H260 M40 300 H260 M40 430 H260 M40 560 H260"/>
+          <path d="M340 40 H560 M340 170 H560 M340 300 H560 M340 430 H560 M340 560 H560"/>
+        </g>
+        <g>
+          <rect x="70" y="62" width="150" height="86" rx="20" fill="url(#carG)"/>
+          <rect x="70" y="322" width="150" height="86" rx="20" fill="url(#carG)"/>
+          <rect x="380" y="192" width="150" height="86" rx="20" fill="url(#carG)"/>
+          <rect x="380" y="452" width="150" height="86" rx="20" fill="url(#carG)"/>
+        </g>
+        <g>
+          <circle cx="250" cy="105" r="10" fill="#F43F5E"/><circle cx="250" cy="235" r="10" fill="#22C55E"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle>
+          <circle cx="250" cy="365" r="10" fill="#F43F5E"/><circle cx="250" cy="495" r="10" fill="#22C55E"/>
+          <circle cx="550" cy="105" r="10" fill="#22C55E"/><circle cx="550" cy="235" r="10" fill="#F43F5E"/>
+          <circle cx="550" cy="365" r="10" fill="#22C55E"><animate attributeName="opacity" values="1;.35;1" dur="1.9s" repeatCount="indefinite"/></circle><circle cx="550" cy="495" r="10" fill="#F43F5E"/>
+        </g>
+        <g transform="translate(455 105)" stroke="#38BDF8" stroke-width="4" fill="none" opacity=".9">
+          <circle r="34"/>
+          <g><path d="M0 -26 C14 -18 14 -6 0 0 C-14 -6 -14 -18 0 -26Z" fill="#38BDF8" fill-opacity=".35"/><path d="M0 26 C-14 18 -14 6 0 0 C14 6 14 18 0 26Z" fill="#38BDF8" fill-opacity=".35"/><path d="M26 0 C18 14 6 14 0 0 C6 -14 18 -14 26 0Z" fill="#38BDF8" fill-opacity=".35"/>
+            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.6s" repeatCount="indefinite"/></g>
+        </g>
+      </g>
+      <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="26" fill="#E8F0F7">
+        <rect x="450" y="600" width="300" height="96" rx="18" fill="#10233A" stroke="#FB923C" stroke-opacity=".6"/>
+        <text x="478" y="640" fill="#9FB3C8" font-size="20">ZONE 1</text>
+        <text x="478" y="676" font-size="34" font-weight="700">29,4 °C</text>
+        <text x="620" y="676" fill="#FB923C" font-size="20">VENT. ON</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes" data-who="RIDA · 15 s">Bonjour. Nous sommes le groupe 30 et nous vous présentons SmartCool Parking : un parking intelligent qui détecte les places libres et ne ventile que lorsque c’est nécessaire. Je présente le besoin, puis chaque membre présente la partie qu’il a réalisée.</aside>
+</section>
+
+<!-- 2 · BESOIN -->
+<section class="slide" id="s2">
+  <div class="eyebrow a">01 · Le besoin</div>
+  <h2 class="a d1">Un parking couvert chauffe,<br>et sa ventilation tourne <span class="grad">pour rien</span>.</h2>
+  <div class="three">
+    <div class="card a d2">
+      <div class="ico h"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 18v-6"/></svg></div>
+      <div class="big-word" style="color:var(--heat)">Chaleur</div>
+      <p><b>Moteurs et éclairage.</b> La chaleur s’accumule, abîme l’électronique proche (bornes de recharge, armoires techniques) et gêne les usagers.</p>
+    </div>
+    <div class="card a d3">
+      <div class="ico h"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <div class="big-word" style="color:var(--heat)">Énergie</div>
+      <p><b>Ventilation à plein régime.</b> Elle fonctionne souvent en continu, même quand le parking est presque vide.</p>
+    </div>
+    <div class="card a d4">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div class="big-word" style="color:var(--cool)">Temps</div>
+      <p><b>Trouver une place.</b> Sans information sur les places libres, le conducteur tourne et perd du temps.</p>
+    </div>
+  </div>
+  <div class="goal a d5">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#38BDF8"/></svg></div>
+    <p><b>Objectif :</b> détecter les places en temps réel, piloter la barrière, et ventiler <b>uniquement</b> la zone où il y a des véhicules et une hausse de température.</p>
+  </div>
+  <aside class="notes" data-who="RIDA · 35 s">Dans un parking couvert, les moteurs et l’éclairage produisent de la chaleur. Elle abîme l’électronique comme les bornes de recharge, et gêne les usagers. En même temps, la ventilation tourne souvent à fond, même quand le parking est vide : c’est de l’énergie perdue. Et chercher une place fait perdre du temps. Notre objectif : un système IoT qui détecte les places, gère la barrière, et ne ventile que là où il y a des voitures et de la chaleur.</aside>
+</section>
+
+<!-- 3 · SOLUTION (scène animée) -->
+<section class="slide" id="s3">
+  <div class="eyebrow a">02 · La solution</div>
+  <h2 class="a d1">Ce que fait <span class="grad">SmartCool Parking</span>, en direct</h2>
+  <div class="wrap">
+    <div class="card a d2" style="padding:18px">
+      <svg id="scene" viewBox="0 0 1000 600" aria-label="Animation : une voiture arrive, la barrière s’ouvre, la place passe au rouge, la température monte et le ventilateur démarre">
+        <defs>
+          <linearGradient id="carA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#A8BBCF"/></linearGradient>
+          <linearGradient id="carB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient>
+          <radialGradient id="heatZone" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FB923C" stop-opacity=".5"/><stop offset="1" stop-color="#FB923C" stop-opacity="0"/></radialGradient>
+          <g id="car"><rect x="-58" y="-32" width="116" height="64" rx="16"/><rect x="-26" y="-26" width="38" height="52" rx="8" fill="#0B1826" opacity=".55"/><rect x="22" y="-24" width="14" height="48" rx="5" fill="#0B1826" opacity=".35"/></g>
+        </defs>
+        <rect x="10" y="10" width="980" height="580" rx="26" fill="#0B1826"/>
+        <rect id="heat" x="340" y="40" width="640" height="360" fill="url(#heatZone)" opacity="0"/>
+        <!-- voie d'entrée -->
+        <rect x="10" y="400" width="980" height="120" fill="#0F2233"/>
+        <g stroke="#2E5476" stroke-width="4" stroke-dasharray="26 18"><line x1="20" y1="460" x2="980" y2="460"/></g>
+        <!-- places -->
+        <g stroke="#3A6488" stroke-width="5" fill="none">
+          <path d="M410 70 V330 M570 70 V330 M730 70 V330 M890 70 V330"/>
+          <path d="M410 70 H890"/>
+        </g>
+        <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="22" fill="#5F7690" text-anchor="middle">
+          <text x="490" y="320">P1</text><text x="650" y="320">P2</text><text x="810" y="320">P3</text>
+        </g>
+        <!-- capteurs HC-SR04 + LED -->
+        <g fill="#1D4ED8"><rect x="465" y="76" width="50" height="18" rx="4"/><rect x="625" y="76" width="50" height="18" rx="4"/><rect x="785" y="76" width="50" height="18" rx="4"/></g>
+        <circle id="led1" cx="540" cy="110" r="11" fill="#22C55E"/>
+        <circle id="led2" cx="700" cy="110" r="11" fill="#22C55E"/>
+        <circle id="led3" cx="860" cy="110" r="11" fill="#22C55E"/>
+        <!-- capteur IR + barrière -->
+        <rect x="282" y="372" width="36" height="20" rx="4" fill="#65A30D"/>
+        <circle cx="300" cy="400" r="12" fill="#E8F0F7"/>
+        <g id="barrier"><rect x="296" y="400" width="8" height="118" rx="4" fill="#FACC15"/><rect x="296" y="430" width="8" height="18" fill="#0B1826"/><rect x="296" y="470" width="8" height="18" fill="#0B1826"/></g>
+        <!-- ventilateur -->
+        <g transform="translate(905 545)">
+          <circle r="38" fill="#0F2233" stroke="#38BDF8" stroke-width="3"/>
+          <g id="fan" fill="#38BDF8" fill-opacity=".55"><path d="M0 -30 C16 -20 16 -6 0 0 C-16 -6 -16 -20 0 -30Z"/><path d="M26 15 C10 24 -2 18 0 0 C14 -8 26 -2 26 15Z"/><path d="M-26 15 C-26 -2 -14 -8 0 0 C2 18 -10 24 -26 15Z"/></g>
+          <circle r="6" fill="#E8F0F7"/>
+        </g>
+        <!-- DHT22 -->
+        <g transform="translate(360 120)"><rect x="-22" y="-30" width="44" height="60" rx="6" fill="#E8F0F7"/><g fill="#9FB3C8"><rect x="-14" y="-20" width="8" height="5"/><rect x="2" y="-20" width="8" height="5"/><rect x="-14" y="-8" width="8" height="5"/><rect x="2" y="-8" width="8" height="5"/><rect x="-14" y="4" width="8" height="5"/><rect x="2" y="4" width="8" height="5"/></g></g>
+        <text x="360" y="182" text-anchor="middle" font-family="Bahnschrift,Segoe UI,sans-serif" font-size="18" fill="#5F7690">DHT22</text>
+        <!-- voitures -->
+        <use id="c1" href="#car" fill="url(#carA)" transform="translate(-120 460)"/>
+        <use id="c2" href="#car" fill="url(#carB)" transform="translate(-120 460)"/>
+        <!-- ondes MQTT -->
+        <g id="waves" stroke="#38BDF8" stroke-width="3" fill="none" opacity="0"><path d="M140 80 a40 40 0 0 1 40 -40"/><path d="M120 80 a60 60 0 0 1 60 -60"/></g>
+        <g transform="translate(110 60)"><rect x="-56" y="-24" width="112" height="48" rx="10" fill="#10233A" stroke="#1E3A56"/><text x="0" y="8" text-anchor="middle" font-family="Bahnschrift,Segoe UI,sans-serif" font-size="22" fill="#E8F0F7">ESP32</text></g>
+      </svg>
+    </div>
+    <div class="status a d3">
+      <div class="stat" id="stFree">Places libres <b>3 / 3</b></div>
+      <div class="stat" id="stBar">Barrière <b>fermée</b></div>
+      <div class="stat" id="stTemp">Température zone 1 <b>24,0 °C</b></div>
+      <div class="stat" id="stOcc">Occupation <b>0 %</b></div>
+      <div class="stat" id="stFan">Ventilateur <b>OFF</b></div>
+      <div class="rule-flag" id="flag"></div>
+    </div>
+  </div>
+  <aside class="notes" data-who="RIDA · 30 s">Voici le fonctionnement. Une voiture arrive : le capteur infrarouge la détecte, il reste des places, donc la barrière s’ouvre. Elle se gare : le capteur ultrason la voit et la LED passe du vert au rouge. Le DHT22 mesure la température. Quand la zone dépasse 28 degrés et que le parking est occupé à au moins 60 %, le ventilateur démarre. Tout cela s’affiche en temps réel sur le tableau de bord. Abdelmajid va présenter l’architecture.</aside>
+</section>
+
+<!-- 4 · ARCHITECTURE -->
+<section class="slide" id="s4">
+  <div class="eyebrow a">03 · Conception</div>
+  <h2 class="a d1">Une architecture en <span class="grad">quatre couches</span></h2>
+  <svg class="a d2" viewBox="0 0 1680 560" aria-label="Schéma : Perception vers ESP32 et MQTT vers Node-RED et MySQL vers tableau de bord, et commandes en retour">
+    <defs>
+      <linearGradient id="lay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12304D"/><stop offset="1" stop-color="#0D2236"/></linearGradient>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#38BDF8"/></marker>
+      <marker id="arH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#FB923C"/></marker>
+    </defs>
+    <g font-family="Bahnschrift,Segoe UI,sans-serif">
+      <!-- boîtes -->
+      <g>
+        <rect x="0" y="40" width="330" height="360" rx="24" fill="url(#lay)" stroke="#1E3A56" stroke-width="2"/>
+        <rect x="450" y="40" width="330" height="360" rx="24" fill="url(#lay)" stroke="#1E3A56" stroke-width="2"/>
+        <rect x="900" y="40" width="330" height="360" rx="24" fill="url(#lay)" stroke="#1E3A56" stroke-width="2"/>
+        <rect x="1350" y="40" width="330" height="360" rx="24" fill="url(#lay)" stroke="#1E3A56" stroke-width="2"/>
+        <rect x="0" y="40" width="330" height="8" rx="4" fill="#38BDF8"/><rect x="450" y="40" width="330" height="8" rx="4" fill="#38BDF8"/>
+        <rect x="900" y="40" width="330" height="8" rx="4" fill="#7DD3FC"/><rect x="1350" y="40" width="330" height="8" rx="4" fill="#FB923C"/>
+      </g>
+      <g font-size="20" fill="#38BDF8" letter-spacing="3">
+        <text x="32" y="92">1 · PERCEPTION</text><text x="482" y="92">2 · RÉSEAU</text><text x="932" y="92" fill="#7DD3FC">3 · TRAITEMENT</text><text x="1382" y="92" fill="#FB923C">4 · APPLICATION</text>
+      </g>
+      <g font-size="34" font-weight="700" fill="#E8F0F7">
+        <text x="32" y="140">Capteurs et</text><text x="32" y="180">actionneurs</text>
+        <text x="482" y="140">ESP32 et MQTT</text>
+        <text x="932" y="140">Node-RED</text><text x="932" y="180">et MySQL</text>
+        <text x="1382" y="140">Tableau de bord</text>
+      </g>
+      <g font-family="Segoe UI,sans-serif" font-size="22" fill="#9FB3C8">
+        <text x="32" y="232">3 × HC-SR04 (places)</text><text x="32" y="266">Capteur IR (entrée)</text><text x="32" y="300">DHT22 (zone 1)</text><text x="32" y="334">6 LED · servo SG90</text><text x="32" y="368">Relais + ventilateur</text>
+        <text x="482" y="196">Wi-Fi, messages JSON</text><text x="482" y="232">Broker Mosquitto</text><text x="482" y="266">Mot de passe</text><text x="482" y="300">TLS, port 8883</text><text x="482" y="334">QoS + messages retenus</text>
+        <text x="932" y="232">Places libres, taux</text><text x="932" y="266">Règles R1 à R6</text><text x="932" y="300">Prévision (+30 min)</text><text x="932" y="334">Historique MySQL</text>
+        <text x="1382" y="196">Temps réel, jauges</text><text x="1382" y="232">Courbe de température</text><text x="1382" y="266">Alerte « COMPLET »</text><text x="1382" y="300">Commandes manuelles</text><text x="1382" y="334">Accès par login</text>
+      </g>
+      <!-- flux montant -->
+      <g stroke="#38BDF8" stroke-width="4" fill="none" marker-end="url(#ar)">
+        <path id="p1" d="M335 180 H445"/><path id="p2" d="M785 180 H895"/><path id="p3" d="M1235 180 H1345"/>
+      </g>
+      <!-- flux de commandes -->
+      <path id="pr" d="M1515 405 V480 H165 V405" stroke="#FB923C" stroke-width="3" stroke-dasharray="12 10" fill="none" marker-end="url(#arH)"/>
+      <text x="840" y="522" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="22" fill="#FB923C">Commandes en retour : ouvrir la barrière, allumer / éteindre la ventilation (MQTT)</text>
+      <!-- paquets animés -->
+      <g fill="#7DD3FC">
+        <circle r="8"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+        <circle r="8"><animateMotion dur="1.6s" begin=".5s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+        <circle r="8"><animateMotion dur="1.6s" begin="1s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+      </g>
+      <circle r="8" fill="#FB923C"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#pr"/></animateMotion></circle>
+    </g>
+  </svg>
+  <div class="topics a d3">
+    <span class="chip">parking/placeN/etat</span><span class="chip">parking/zone1/temperature</span><span class="chip">parking/entree/detection</span><span class="chip h">parking/barriere/commande</span><span class="chip h">parking/zone1/ventilation</span>
+  </div>
+  <aside class="notes" data-who="ABDELMAJID · 40 s">Le système suit une architecture en quatre couches. La perception : les capteurs et les actionneurs. L’ESP32 lit les capteurs et publie les mesures en MQTT, un protocole léger adapté au temps réel. Le broker Mosquitto reçoit les messages, avec mot de passe et chiffrement TLS. Node-RED calcule les places libres, applique les règles et enregistre l’historique dans MySQL. Le tableau de bord affiche tout, et les commandes repartent vers l’ESP32 par MQTT : c’est la flèche orange.</aside>
+</section>
+
+<!-- 5 · RÈGLES -->
+<section class="slide" id="s5">
+  <div class="eyebrow a">04 · Traitement dans Node-RED</div>
+  <h2 class="a d1">Des règles avec <span class="grad">hystérésis</span> : pas de marche / arrêt en boucle</h2>
+  <div class="wrap">
+    <div class="card a d2" style="padding:24px 24px 14px">
+      <svg viewBox="0 0 1060 560" aria-label="Graphique : la température monte au-dessus de 28 °C, le ventilateur s’allume, puis reste allumé entre 26 et 28 °C et s’éteint sous 26 °C">
+        <g font-family="Segoe UI,sans-serif" font-size="18" fill="#5F7690">
+          <!-- bandes -->
+          <rect x="80" y="110" width="930" height="0.1" fill="none"/>
+          <rect x="80" y="40" width="930" height="70" fill="#F43F5E" fill-opacity=".10"/>
+          <rect x="80" y="273" width="930" height="47" fill="#FACC15" fill-opacity=".12"/>
+          <line x1="80" y1="110" x2="1010" y2="110" stroke="#F43F5E" stroke-width="2" stroke-dasharray="8 8"/>
+          <line x1="80" y1="273" x2="1010" y2="273" stroke="#FB923C" stroke-width="2" stroke-dasharray="8 8"/>
+          <line x1="80" y1="320" x2="1010" y2="320" stroke="#38BDF8" stroke-width="2" stroke-dasharray="8 8"/>
+          <text x="70" y="116" text-anchor="end" fill="#F43F5E">35 °C</text>
+          <text x="70" y="279" text-anchor="end" fill="#FB923C">28 °C</text>
+          <text x="70" y="326" text-anchor="end" fill="#38BDF8">26 °C</text>
+          <text x="70" y="372" text-anchor="end">24 °C</text>
+          <text x="1000" y="84" text-anchor="end" fill="#F43F5E">R4 · alerte critique</text>
+          <text x="560" y="302" text-anchor="middle" fill="#FACC15">R6 · zone d’hystérésis : rien ne change</text>
+          <line x1="80" y1="460" x2="1010" y2="460" stroke="#1E3A56" stroke-width="2"/>
+          <text x="1010" y="486" text-anchor="end">temps →</text>
+        </g>
+        <!-- courbe -->
+        <path class="draw" pathLength="1" d="M80 366.7 L156 343.3 L232 308.3 L308 282.7 L384 254.7 L460 222 L536 194 L612 212.7 L688 250 L764 287.3 L840 306 L916 329.3 L992 348" fill="none" stroke="url(#tg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38BDF8"/><stop offset=".45" stop-color="#FB923C"/><stop offset=".8" stop-color="#FB923C"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+        <!-- points de bascule -->
+        <g class="a d5">
+          <circle cx="333" cy="273" r="11" fill="#08131F" stroke="#FB923C" stroke-width="4"/>
+          <circle cx="886" cy="320" r="11" fill="#08131F" stroke="#38BDF8" stroke-width="4"/>
+          <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="22" font-weight="700">
+            <text x="250" y="240" fill="#FB923C">R3 · ON</text>
+            <text x="860" y="370" fill="#38BDF8">R5 · OFF</text>
+          </g>
+        </g>
+        <!-- état ventilateur -->
+        <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="20">
+          <text x="80" y="420" fill="#9FB3C8">Ventilateur</text>
+          <rect x="190" y="400" width="820" height="28" rx="8" fill="#12263B"/>
+          <rect class="a d6" x="333" y="400" width="553" height="28" rx="8" fill="#FB923C"/>
+          <text class="a d6" x="610" y="420" text-anchor="middle" fill="#08131F" font-weight="700">ON (si occupation ≥ 60 %)</text>
+          <text x="260" y="420" text-anchor="middle" fill="#5F7690">OFF</text>
+          <text x="948" y="420" text-anchor="middle" fill="#5F7690">OFF</text>
+        </g>
+      </svg>
+    </div>
+    <div class="rules">
+      <div class="rule a d3"><span class="id">R1</span><p><b>Voiture à l’entrée + place libre</b>La barrière s’ouvre, puis se referme.</p></div>
+      <div class="rule r a d4"><span class="id">R2</span><p><b>Parking complet</b>Barrière fermée, alerte « COMPLET ».</p></div>
+      <div class="rule h a d5"><span class="id">R3</span><p><b>T &gt; 28 °C et occupation ≥ 60 %</b>Ventilateur allumé.</p></div>
+      <div class="rule r a d6"><span class="id">R4</span><p><b>T ≥ 35 °C</b>Ventilateur allumé + alerte critique.</p></div>
+      <div class="rule a d7"><span class="id">R5·R6</span><p><b>T &lt; 26 °C → OFF · 26 à 28 °C → inchangé</b>Le mode manuel passe avant les règles.</p></div>
+    </div>
+  </div>
+  <aside class="notes" data-who="MAROUANE · 40 s">Node-RED applique six règles. R1 : une voiture arrive et il reste une place, la barrière s’ouvre. R2 : parking complet, elle reste fermée avec une alerte. Pour la température, regardez la courbe : au-dessus de 28 degrés, avec au moins 60 % d’occupation, le ventilateur s’allume, c’est R3. Il reste allumé entre 26 et 28 degrés, c’est la zone d’hystérésis R6, et il s’éteint seulement sous 26 degrés, R5. Ainsi il ne s’allume pas et ne s’éteint pas sans arrêt. À 35 degrés, alerte critique, R4. Tout est enregistré dans MySQL, et en bonus nous prévoyons la température à 30 minutes par régression linéaire.</aside>
+</section>
+
+<!-- 6 · MAQUETTE -->
+<section class="slide" id="s6">
+  <div class="eyebrow a">05 · Réalisation · Perception</div>
+  <h2 class="a d1">De la maquette au <span class="grad">câblage</span></h2>
+  <div class="figs">
+    <div class="fig a d2"><div class="frame light"><img src="img/fig03-maquette.png" alt="Plan de la maquette vue de dessus"></div><div class="cap"><b>PLAN</b> 3 places, entrée avec capteur IR et barrière, ventilateur</div></div>
+    <div class="fig a d3"><div class="frame light"><img src="img/montage-breadboard.png" alt="Montage sur breadboard fil par fil"></div><div class="cap"><b>MONTAGE</b> ESP32, diviseurs de tension sur ECHO, rails 5 V et 3,3 V</div></div>
+  </div>
+  <div class="callouts a d4"><span class="chip">HC-SR04 en 5 V → diviseur 1 kΩ / 2 kΩ</span><span class="chip">DHT22 et capteur IR en 3,3 V</span><span class="chip h">Condensateur 470 µF sur le servo</span></div>
+  <aside class="notes" data-who="MOHAMED ADAM · 40 s">Voici la maquette : trois places avec chacune un capteur ultrason et deux LED, une entrée avec un capteur infrarouge et la barrière, et un ventilateur commandé par un relais. À droite, le câblage. Point important : les capteurs ultrason fonctionnent en 5 volts mais l’ESP32 accepte seulement 3,3 volts, donc nous avons mis un diviseur de tension sur chaque sortie ECHO. Le capteur infrarouge et le DHT22 sont en 3,3 volts, et un condensateur stabilise l’alimentation du servo.</aside>
+</section>
+
+<!-- 7 · DASHBOARD -->
+<section class="slide" id="s7">
+  <div class="eyebrow a">06 · Réalisation · Application</div>
+  <h2 class="a d1">Le tableau de bord, <span class="grad">en temps réel</span></h2>
+  <div class="figs">
+    <div class="fig a d2"><div class="frame browser"><div class="tb"><i></i><i></i><i></i></div><div class="shot"><img src="img/fig09a-dashboard.png" alt="Tableau de bord avec trois places libres"></div></div><div class="cap"><b>LIBRE</b> jauges des places et du taux de remplissage</div></div>
+    <div class="fig a d3"><div class="frame browser"><div class="tb"><i></i><i></i><i></i></div><div class="shot"><img src="img/fig09b-complet.png" alt="Tableau de bord en état parking complet avec courbe de température"></div></div><div class="cap"><b>COMPLET</b> alerte, barrière fermée, courbe de température</div></div>
+  </div>
+  <div class="callouts a d4"><span class="chip">Places libres · taux</span><span class="chip">État de la barrière</span><span class="chip">Température · humidité · prévision</span><span class="chip h">Alerte « COMPLET »</span><span class="chip">Mode manuel</span><span class="chip">Historique MySQL</span></div>
+  <aside class="notes" data-who="RIDA · 40 s">Le tableau de bord est fait avec Node-RED Dashboard et protégé par un login. À gauche, trois places libres : on voit les jauges des places libres et du taux de remplissage. À droite, le parking est complet : l’alerte s’affiche et la barrière reste fermée. On voit aussi la courbe de température, l’humidité, la prévision, l’état du ventilateur, l’historique, et les boutons du mode manuel. [Démo en direct si le montage marche, sinon lancer la vidéo.]</aside>
+</section>
+
+<!-- 8 · SÉCURITÉ ET TESTS -->
+<section class="slide" id="s8">
+  <div class="eyebrow a">07 · Sécurité et tests</div>
+  <h2 class="a d1">Protégé à trois niveaux, <span class="grad">testé automatiquement</span></h2>
+  <div class="sec">
+    <div class="card a d2">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
+      <h3>Broker authentifié</h3><p>Chaque client MQTT a un utilisateur et un mot de passe.</p>
+      <div class="proof bad">Connection refused: Not authorized</div>
+    </div>
+    <div class="card a d3">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <h3>Chiffrement TLS</h3><p>Port 8883, certificat signé par notre propre autorité (CA).</p>
+      <div class="proof">listener 8883 · cafile ca.crt</div>
+    </div>
+    <div class="card a d4">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h3>Tableau de bord protégé</h3><p>Connexion obligatoire, mot de passe haché (bcrypt).</p>
+      <div class="proof">HTTP 401 sans identifiants</div>
+    </div>
+  </div>
+  <div class="card tests a d5">
+    <div class="count"><span id="cnt">0</span><span style="color:var(--mut);font-size:80px"> / 15</span></div>
+    <div>
+      <h3>Tests automatiques réussis</h3>
+      <p>Règles R1 à R6 et prévision vérifiées par script, puis tests avec MQTT Explorer à la place de l’ESP32, et tests sur le matériel.</p>
+      <div class="ticks" id="ticks"></div>
+    </div>
+  </div>
+  <aside class="notes" data-who="ABDELMAJID · 35 s">La sécurité a trois niveaux. Le broker refuse tout client sans mot de passe : un mauvais mot de passe donne « Not authorized ». Les échanges sont chiffrés en TLS sur le port 8883, avec un certificat créé par notre propre autorité. Et le tableau de bord demande un login, avec un mot de passe haché. Pour les tests, un script vérifie automatiquement les six règles et la prévision : 15 tests sur 15 réussis. Nous avons aussi testé avec MQTT Explorer, puis sur le matériel.</aside>
+</section>
+
+<!-- 9 · BILAN -->
+<section class="slide" id="s9">
+  <div class="eyebrow a">08 · Bilan</div>
+  <h2 class="a d1">Ce que nous avons réalisé, <span class="grad">et la suite</span></h2>
+  <div class="cols">
+    <div class="card a d2">
+      <h3 style="color:var(--cool)">Réalisé</h3>
+      <div class="list">
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Chaîne complète : capteurs, ESP32, MQTT, Node-RED, MySQL, tableau de bord</div>
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Six règles avec hystérésis, testées automatiquement</div>
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Sécurité : mot de passe, TLS, login</div>
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Bonus : prévision de la température à +30 min</div>
+      </div>
+    </div>
+    <div class="card a d3">
+      <h3 style="color:var(--heat)">Perspectives</h3>
+      <div class="list">
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Plusieurs zones, chacune avec son capteur et son ventilateur</div>
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Prévision du taux de remplissage</div>
+        <div class="li"><svg viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Application mobile avec notifications</div>
+      </div>
+    </div>
+  </div>
+  <div class="thanks a d4">
+    <div class="t">Merci.<br><span class="grad">Vos questions ?</span></div>
+    <div class="repo">github.com/rida-orhou/smartcool-parking</div>
+  </div>
+  <aside class="notes" data-who="RIDA · 25 s">Pour conclure, nous avons réalisé une chaîne IoT complète, des capteurs jusqu’au tableau de bord, avec six règles testées, une sécurité à trois niveaux, et une prévision de la température en bonus. Comme suite, on pourrait gérer plusieurs zones, prévoir le remplissage et créer une application mobile. Merci de votre attention, nous sommes prêts pour vos questions.</aside>
+</section>
+
+</div>
+
+<div id="notes"></div>
+<div id="help">← → naviguer · F plein écran · N notes · T chrono 5 min</div>
+<div id="hud"><span id="timer">5:00</span></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const bar = document.getElementById('bar');
+  const notes = document.getElementById('notes');
+  let cur = 0;
+
+  // pied de page sur chaque diapositive sauf la couverture
+  slides.forEach((s, i) => {
+    if (i === 0) return;
+    const f = document.createElement('div'); f.className = 'foot';
+    f.innerHTML = '<span class="brand"><span class="dot"></span>SMARTCOOL PARKING · GROUPE 30</span><span>' + String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0') + '</span>';
+    s.appendChild(f);
+  });
+
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  function show(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[cur].classList.remove('active');
+    cur = i;
+    const s = slides[cur];
+    void s.offsetWidth;            // relance les animations
+    s.classList.add('active');
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    const n = s.querySelector('aside.notes');
+    notes.innerHTML = n ? '<div class="who">' + n.dataset.who + '</div>' + n.innerHTML : '';
+    history.replaceState(null, '', '#' + (cur + 1));
+    if (s.id === 's3') scene.start(); else scene.stop();
+    if (s.id === 's8') countUp();
+  }
+
+  addEventListener('keydown', e => {
+    const k = e.key;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); show(cur - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+    else if (k === 't' || k === 'T') timer.toggle();
+    else if (k === 'r' || k === 'R') timer.reset();
+  });
+  addEventListener('click', e => { if (e.target.closest('#notes')) return; e.clientX > innerWidth / 3 ? show(cur + 1) : show(cur - 1); });
+
+  // chrono 5:00
+  const timer = (() => {
+    const el = document.getElementById('timer'); let left = 300, id = null;
+    const draw = () => { const a = Math.abs(left); el.textContent = (left < 0 ? '-' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+      el.className = id ? (left < 0 ? 'over' : left <= 60 ? 'low' : 'run') : ''; };
+    return { toggle() { if (id) { clearInterval(id); id = null; } else id = setInterval(() => { left--; draw(); }, 1000); draw(); },
+             reset() { clearInterval(id); id = null; left = 300; draw(); } };
+  })();
+
+  // compteur 15/15
+  const ticks = document.getElementById('ticks');
+  for (let i = 0; i < 15; i++) ticks.appendChild(document.createElement('i'));
+  let cuId;
+  function countUp() {
+    clearInterval(cuId); const c = document.getElementById('cnt'); let v = 0; c.textContent = 0;
+    [...ticks.children].forEach(t => t.classList.remove('ok'));
+    setTimeout(() => { cuId = setInterval(() => { ticks.children[v].classList.add('ok'); v++; c.textContent = v; if (v >= 15) clearInterval(cuId); }, 90); }, 900);
+  }
+
+  // scène animée de la diapositive 3
+  const scene = (() => {
+    const $ = id => document.getElementById(id);
+    const c1 = $('c1'), c2 = $('c2'), barrier = $('barrier'), fan = $('fan'), heat = $('heat'), waves = $('waves');
+    const L = [$('led1'), $('led2'), $('led3')];
+    const st = { free: $('stFree'), bar: $('stBar'), temp: $('stTemp'), occ: $('stOcc'), fan: $('stFan') };
+    const flag = $('flag');
+    const D = 17;                                  // durée d'un cycle (s)
+    let raf = null, t0 = 0, ang = 0, last = 0, frozen = false;
+    const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
+    const ease = k => { k = Math.max(0, Math.min(1, k)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+    // trajet : arrêt devant la barrière, passage, puis montée dans la place
+    function carPos(t, start, bayX) {
+      if (t < start) return [-120, 460, 0];
+      const u = t - start;
+      if (u < 2) return [lerp(-120, 220, ease(u / 2)), 460, 0];
+      if (u < 2.8) return [220, 460, 0];
+      if (u < 4.3) return [lerp(220, bayX, ease((u - 2.8) / 1.5)), 460, 0];
+      if (u < 5.3) { const k = ease((u - 4.3) / 1); return [bayX, lerp(460, 200, k), lerp(0, -90, Math.min(1, k * 1.6))]; }
+      return [bayX, 200, -90];
+    }
+    const barOpen = (t, s) => { const u = t - s; if (u < 2) return 0; if (u < 2.8) return ease((u - 2) / .8); if (u < 4.6) return 1; if (u < 5.4) return 1 - ease((u - 4.6) / .8); return 0; };
+    function frame(now) {
+      const t = ((now - t0) / 1000) % D;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const p1 = carPos(t, 0, 490), p2 = carPos(t, 5.6, 650);
+      c1.setAttribute('transform', `translate(${p1[0]} ${p1[1]}) rotate(${p1[2]})`);
+      c2.setAttribute('transform', `translate(${p2[0]} ${p2[1]}) rotate(${p2[2]})`);
+      const open = Math.max(barOpen(t, 0), barOpen(t, 5.6));
+      barrier.setAttribute('transform', `rotate(${-82 * open} 300 400)`);
+      const in1 = t >= 5.3, in2 = t >= 10.9;
+      L[0].setAttribute('fill', in1 ? '#F43F5E' : '#22C55E');
+      L[1].setAttribute('fill', in2 ? '#F43F5E' : '#22C55E');
+      const occ = (in1 ? 1 : 0) + (in2 ? 1 : 0);
+      const T = t < 6 ? 24 : t < 12.5 ? lerp(24, 30.2, (t - 6) / 6.5) : t < 15.5 ? 30.2 : lerp(30.2, 24, (t - 15.5) / 1.5);
+      const fanOn = T > 28 && occ >= 2 && t < 16;
+      if (fanOn) ang += dt * 900;
+      fan.setAttribute('transform', `rotate(${ang % 360})`);
+      heat.setAttribute('opacity', Math.max(0, (T - 25) / 6).toFixed(2));
+      waves.setAttribute('opacity', (open > 0 || (t > 5.2 && t < 5.8) || (t > 10.8 && t < 11.4)) ? '1' : '0');
+      st.free.querySelector('b').textContent = (3 - occ) + ' / 3';
+      st.bar.querySelector('b').textContent = open > .05 ? 'ouverte' : 'fermée';
+      st.bar.classList.toggle('on', open > .05);
+      st.temp.querySelector('b').textContent = T.toFixed(1).replace('.', ',') + ' °C';
+      st.temp.querySelector('b').style.color = T > 28 ? '#FB923C' : '';
+      st.occ.querySelector('b').textContent = Math.round(occ / 3 * 100) + ' %';
+      st.fan.querySelector('b').textContent = fanOn ? 'ON' : 'OFF';
+      st.fan.querySelector('b').style.color = fanOn ? '#FB923C' : '';
+      st.fan.classList.toggle('on', fanOn);
+      flag.textContent = fanOn ? 'R3 · T > 28 °C et occupation ≥ 60 % → ventilation' : open > .05 ? 'R1 · voiture détectée, place libre → barrière ouverte' : '';
+      raf = requestAnimationFrame(frame);
+    }
+    return { at(t) { t0 = last = performance.now() - t * 1000; frozen = true; },
+             start() { if (frozen) { frame(performance.now()); cancelAnimationFrame(raf); raf = null; return; } if (raf) return; t0 = last = performance.now(); raf = requestAnimationFrame(frame); },
+             stop() { cancelAnimationFrame(raf); raf = null; } };
+  })();
+
+  const shotT = new URLSearchParams(location.search).get('shot');
+  if (shotT !== null) { document.body.classList.add('shot'); scene.at(+shotT); }
+  const h = parseInt(location.hash.slice(1), 10);
+  show(h >= 1 && h <= slides.length ? h - 1 : 0);
+})();
+</script>
+</body>
+</html>
