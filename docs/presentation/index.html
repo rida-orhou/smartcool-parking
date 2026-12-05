@@ -164,6 +164,32 @@ iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;ba
 #s9 .endbox{position:relative;z-index:2}
 #s9 .t{font-family:var(--disp);font-size:150px;font-weight:700;line-height:.95;letter-spacing:-3px}
 #s9 .repo{margin-top:46px;display:inline-flex;align-items:center;gap:14px;font-size:24px;color:#cfe0f0;background:rgba(8,19,31,.75);border:1px solid var(--line);border-radius:999px;padding:12px 24px}
+
+#s6 .wrap6{display:grid;grid-template-columns:780px 1fr;gap:44px;margin-top:30px;align-items:start}
+#s6 .m3d{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);background:#07111c}
+#s6 .m3d img{display:block;width:100%}
+#s6 .side{display:flex;flex-direction:column;gap:18px}
+#s6 .note6{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+#s6 .note6 .chip{align-self:flex-start}
+.wiring{width:100%;height:auto;display:block}
+.wiring .col{font:700 15px var(--text);letter-spacing:3px}.wiring .cin{fill:#7dd3fc}.wiring .cout{fill:#fdba74}
+.wiring .wb{fill:none;stroke:#16304a;stroke-width:9;stroke-linecap:round}
+.wiring .wf{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:8 14;animation:wflow 1s linear infinite;filter:url(#gl)}
+.wiring .wf.in{stroke:#38bdf8}.wiring .wf.out{stroke:#fb923c}.wiring .lg{stroke-width:5;filter:none}
+@keyframes wflow{to{stroke-dashoffset:-44}}
+.wiring .wc rect{fill:#10233a;stroke:#1e3a56;stroke-width:1.5}
+.wiring .wc{animation:wpulse 6s infinite}
+.wiring .wc.in rect{animation:wpi 6s infinite;animation-delay:inherit}.wiring .wc.out rect{animation:wpo 6s infinite;animation-delay:inherit}
+@keyframes wpi{0%,14%{stroke:#38bdf8;stroke-width:3;fill:#123150}20%,100%{stroke:#1e3a56;stroke-width:1.5;fill:#10233a}}
+@keyframes wpo{0%,14%{stroke:#fb923c;stroke-width:3;fill:#2a2216}20%,100%{stroke:#1e3a56;stroke-width:1.5;fill:#10233a}}
+.wiring .wt{font:700 21px var(--disp);fill:#e8f0f7}
+.wiring .wl{font:15px var(--text);fill:#9fb3c8}
+.wiring .tg.r{fill:rgba(244,63,94,.18);stroke:#f43f5e}.wiring .tg.y{fill:rgba(250,204,21,.15);stroke:#facc15}
+.wiring .tgt{font:700 12px var(--text);fill:#e8f0f7}
+.wiring .pin{fill:#d4a72c}.wiring .pl{font:13px Consolas,monospace;fill:#9fb3c8}
+.wiring .chipt{font:700 22px var(--disp);fill:#0b1826}.wiring .chips{font:600 12px var(--text);fill:#334155}
+.wiring .blink{fill:#38bdf8;animation:wblink 1.2s infinite}@keyframes wblink{50%{opacity:.2}}
+body.shot .wiring .wf,body.shot .wiring .wc rect{animation:none!important}
 </style>
 </head>
 <body>
@@ -357,11 +383,56 @@ iframe.live{border:0;display:block;width:100%;height:100%;pointer-events:none;ba
 <section class="slide" id="s6">
   <div class="eyebrow a">05 · Réalisation · Perception</div>
   <h2 class="a d1">De la maquette au <span class="grad">câblage</span></h2>
-  <div class="figs">
-    <div class="fig a d2"><div class="frame light"><img src="img/fig03-maquette.png" alt="Plan de la maquette vue de dessus"></div><div class="cap"><b>PLAN</b> 3 places, entrée avec capteur IR et barrière, ventilateur</div></div>
-    <div class="fig a d3"><div class="frame light"><img src="img/montage-breadboard.png" alt="Montage sur breadboard fil par fil"></div><div class="cap"><b>MONTAGE</b> ESP32, diviseurs de tension sur ECHO, rails 5 V et 3,3 V</div></div>
+  <div class="wrap6">
+    <div class="side a d2">
+      <div class="m3d"><img src="img/maquette-3d.png" alt="Vue 3D de la maquette avec ses composants"></div>
+      <div class="cap"><b>MAQUETTE</b> 3 places, entrée IR + barrière, DHT22, ventilateur (vue 3D)</div>
+      <div class="note6"><span class="chip">HC-SR04 en 5 V → diviseur 1 kΩ / 2 kΩ sur ECHO</span><span class="chip">DHT22 et capteur IR alimentés en 3,3 V</span><span class="chip h">Condensateur 470 µF : le servo ne fait pas redémarrer l’ESP32</span></div>
+    </div>
+    <div class="a d3"><svg viewBox="0 0 840 600" class="wiring" aria-label="Schéma de câblage : capteurs à gauche, ESP32 au centre, actionneurs à droite">
+<defs><linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14324f"/><stop offset="1" stop-color="#0c2238"/></linearGradient>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<text x="125" y="30" text-anchor="middle" class="col cin">ENTRÉES · CAPTEURS</text>
+<text x="715" y="30" text-anchor="middle" class="col cout">SORTIES · ACTIONNEURS</text>
+<path d="M240 140 C275 140 275 170 315 170" class="wb"/><path d="M240 140 C275 140 275 170 315 170" class="wf in" style="animation-delay:0s"/><path d="M240 140 C280 140 280 230 315 230" class="wb"/><path d="M240 140 C280 140 280 230 315 230" class="wf in" style="animation-delay:0.15s"/>
+<path d="M240 310 C280 310 280 300 315 300" class="wb"/><path d="M240 310 C280 310 280 300 315 300" class="wf in" style="animation-delay:0.3s"/><path d="M240 450 C280 450 280 360 315 360" class="wb"/><path d="M240 450 C280 450 280 360 315 360" class="wf in" style="animation-delay:0.44999999999999996s"/>
+<path d="M525 170 C565 170 565 140 600 140" class="wb"/><path d="M525 170 C565 170 565 140 600 140" class="wf out" style="animation-delay:0.6s"/><path d="M525 230 C560 230 560 150 600 150" class="wb"/><path d="M525 230 C560 230 560 150 600 150" class="wf out" style="animation-delay:0.75s"/>
+<path d="M525 300 C565 300 565 310 600 310" class="wb"/><path d="M525 300 C565 300 565 310 600 310" class="wf out" style="animation-delay:0.8999999999999999s"/><path d="M525 360 C565 360 565 450 600 450" class="wb"/><path d="M525 360 C565 360 565 450 600 450" class="wf out" style="animation-delay:1.05s"/>
+<g class="board"><rect x="315" y="96" width="210" height="400" rx="18" fill="url(#pcb)" stroke="#2c5a86" stroke-width="2"/>
+<rect x="385" y="70" width="70" height="34" rx="6" fill="#0f2740" stroke="#2c5a86"/><path d="M398 92h10v-10h10v10h10v-10h10" fill="none" stroke="#38bdf8" stroke-width="2"/>
+<rect x="370" y="250" width="100" height="100" rx="10" fill="#9fb3c8"/><rect x="380" y="260" width="80" height="80" rx="6" fill="#b8c7d6"/>
+<text x="420" y="296" text-anchor="middle" class="chipt">ESP32</text><text x="420" y="316" text-anchor="middle" class="chips">Wi-Fi · MQTT</text>
+<circle cx="420" cy="440" r="6" class="blink"/><text x="420" y="472" text-anchor="middle" class="pl">DevKit V1</text>
+<rect x="310" y="125" width="10" height="10" rx="2" class="pin"/><text x="327" y="134" text-anchor="start" class="pl">D5</text><rect x="310" y="145" width="10" height="10" rx="2" class="pin"/><text x="327" y="154" text-anchor="start" class="pl">D18</text><rect x="310" y="165" width="10" height="10" rx="2" class="pin"/><text x="327" y="174" text-anchor="start" class="pl">D19</text><rect x="310" y="205" width="10" height="10" rx="2" class="pin"/><text x="327" y="214" text-anchor="start" class="pl">D34</text><rect x="310" y="225" width="10" height="10" rx="2" class="pin"/><text x="327" y="234" text-anchor="start" class="pl">D35</text><rect x="310" y="245" width="10" height="10" rx="2" class="pin"/><text x="327" y="254" text-anchor="start" class="pl">D32</text><rect x="310" y="295" width="10" height="10" rx="2" class="pin"/><text x="327" y="304" text-anchor="start" class="pl">D4</text><rect x="310" y="355" width="10" height="10" rx="2" class="pin"/><text x="327" y="364" text-anchor="start" class="pl">VP · 36</text>
+<rect x="520" y="125" width="10" height="10" rx="2" class="pin"/><text x="513" y="134" text-anchor="end" class="pl">D13</text><rect x="520" y="145" width="10" height="10" rx="2" class="pin"/><text x="513" y="154" text-anchor="end" class="pl">D14</text><rect x="520" y="165" width="10" height="10" rx="2" class="pin"/><text x="513" y="174" text-anchor="end" class="pl">D27</text><rect x="520" y="205" width="10" height="10" rx="2" class="pin"/><text x="513" y="214" text-anchor="end" class="pl">D26</text><rect x="520" y="225" width="10" height="10" rx="2" class="pin"/><text x="513" y="234" text-anchor="end" class="pl">D25</text><rect x="520" y="245" width="10" height="10" rx="2" class="pin"/><text x="513" y="254" text-anchor="end" class="pl">D33</text><rect x="520" y="295" width="10" height="10" rx="2" class="pin"/><text x="513" y="304" text-anchor="end" class="pl">D23</text><rect x="520" y="355" width="10" height="10" rx="2" class="pin"/><text x="513" y="364" text-anchor="end" class="pl">D16</text></g>
+<g class="wc in" style="animation-delay:0s"><rect x="10" y="60" width="230" height="170" rx="16"/>
+<text x="28" y="92" class="wt">3 × HC-SR04</text>
+<text x="28" y="120" class="wl">TRIG → D5 · D18 · D19</text><text x="28" y="144" class="wl">ECHO → D34 · D35 · D32</text><text x="28" y="168" class="wl">Diviseur 1 kΩ / 2 kΩ</text>
+<g transform="translate(28 200)"><rect width="84" height="20" rx="10" class="tg r"/><text x="42" y="14" text-anchor="middle" class="tgt">5 V</text></g></g>
+<g class="wc in" style="animation-delay:1s"><rect x="10" y="250" width="230" height="128" rx="16"/>
+<text x="28" y="282" class="wt">DHT22</text>
+<text x="28" y="310" class="wl">DATA → D4</text><text x="28" y="334" class="wl">Température + humidité</text>
+<g transform="translate(28 348)"><rect width="84" height="20" rx="10" class="tg y"/><text x="42" y="14" text-anchor="middle" class="tgt">3,3 V</text></g></g>
+<g class="wc in" style="animation-delay:2s"><rect x="10" y="390" width="230" height="128" rx="16"/>
+<text x="28" y="422" class="wt">Capteur IR FC-51</text>
+<text x="28" y="450" class="wl">OUT → GPIO 36</text><text x="28" y="474" class="wl">Détection à l’entrée</text>
+<g transform="translate(28 488)"><rect width="84" height="20" rx="10" class="tg y"/><text x="42" y="14" text-anchor="middle" class="tgt">3,3 V</text></g></g>
+<g class="wc out" style="animation-delay:3s"><rect x="600" y="60" width="230" height="170" rx="16"/>
+<text x="618" y="92" class="wt">6 LED + 220 Ω</text>
+<text x="618" y="120" class="wl">Rouges → D13 · D14 · D27</text><text x="618" y="144" class="wl">Vertes → D26 · D25 · D33</text><text x="618" y="168" class="wl">Une paire par place</text>
+<g transform="translate(618 200)"><rect width="84" height="20" rx="10" class="tg y"/><text x="42" y="14" text-anchor="middle" class="tgt">3,3 V</text></g></g>
+<g class="wc out" style="animation-delay:4s"><rect x="600" y="250" width="230" height="128" rx="16"/>
+<text x="618" y="282" class="wt">Servo SG90</text>
+<text x="618" y="310" class="wl">Signal → D23 (barrière)</text><text x="618" y="334" class="wl">+ condensateur 470 µF</text>
+<g transform="translate(618 348)"><rect width="84" height="20" rx="10" class="tg r"/><text x="42" y="14" text-anchor="middle" class="tgt">5 V</text></g></g>
+<g class="wc out" style="animation-delay:5s"><rect x="600" y="390" width="230" height="128" rx="16"/>
+<text x="618" y="422" class="wt">Relais + ventilateur</text>
+<text x="618" y="450" class="wl">IN → D16</text><text x="618" y="474" class="wl">Ventilateur 5 V (COM / NO)</text>
+<g transform="translate(618 488)"><rect width="84" height="20" rx="10" class="tg r"/><text x="42" y="14" text-anchor="middle" class="tgt">5 V</text></g></g>
+<g transform="translate(150 560)"><line x1="0" y1="0" x2="34" y2="0" class="wf in lg"/><text x="44" y="5" class="pl">mesures vers l’ESP32</text>
+<line x1="270" y1="0" x2="304" y2="0" class="wf out lg"/><text x="314" y="5" class="pl">commandes vers les actionneurs</text></g>
+</svg></div>
   </div>
-  <div class="callouts a d4"><span class="chip">HC-SR04 en 5 V → diviseur 1 kΩ / 2 kΩ</span><span class="chip">DHT22 et capteur IR en 3,3 V</span><span class="chip h">Condensateur 470 µF sur le servo</span></div>
   <aside class="notes" data-who="MOHAMED ADAM · 40 s">Voici la maquette : trois places avec chacune un capteur ultrason et deux LED, une entrée avec un capteur infrarouge et la barrière, et un ventilateur commandé par un relais. À droite, le câblage. Point important : les capteurs ultrason fonctionnent en 5 volts mais l’ESP32 accepte seulement 3,3 volts, donc nous avons mis un diviseur de tension sur chaque sortie ECHO. Le capteur infrarouge et le DHT22 sont en 3,3 volts, et un condensateur stabilise l’alimentation du servo.</aside>
 </section>
 
