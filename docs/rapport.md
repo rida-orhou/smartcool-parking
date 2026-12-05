@@ -143,11 +143,11 @@ La broche ECHO du HC-SR04 sort un signal de 5 V, alors que les entrées de l'ESP
 
 ## 4.5 La maquette
 
-@fig 3 | Plan de la maquette (vue de dessus) : 3 places avec capteur HC-SR04 et LED rouge/verte, entrée avec capteur IR et barrière, ventilateur et DHT22 | fig03-maquette.png
+@fig 3 | Plan de la maquette (gauche) et vue 3D du système (droite, illustration réalisée avec Three.js, ce n'est pas une photo) : 3 places avec capteur HC-SR04 et LED rouge/verte, entrée avec capteur IR et barrière, ventilateur et DHT22 | fig03-maquette.png, fig03b-vue3d.png
 
 La maquette est une plaque en carton avec une route et trois places, qui forment la **zone 1** du parking. Un capteur HC-SR04 est fixé au fond de chaque place, face à la voiture, à 5 à 12 cm du nez de la voiture. Deux LED (rouge et verte) indiquent l'état de la place. À l'entrée se trouvent le capteur infrarouge et la barrière commandée par le servomoteur. Le capteur de température et le ventilateur de la zone sont placés sur le bord de la route. L'ESP32, la breadboard et l'alimentation sont cachés sous la plaque.
 
-@todo Ajouter la photo de la maquette réelle après le montage.
+**Retard de livraison du matériel.** Le matériel commandé a été livré avec du retard, le jour même de la remise du rapport. Le montage physique n'a donc pas pu être finalisé et photographié avant cette date. Pour illustrer la maquette, nous avons réalisé une vue 3D animée qui reproduit son fonctionnement (figure 3, à droite) ; il s'agit d'une illustration, pas d'une photo. Une vidéo de cette animation se trouve dans le dépôt (`docs/video`). L'ensemble de la chaîne a toutefois été validé en amont : logique des capteurs et des actionneurs sous Wokwi, traitement et tableau de bord avec des messages MQTT simulés, et 15 tests automatiques réussis. Le montage réel, ses mesures et les tests correspondants seront présentés lors de la soutenance.
 
 ## 4.6 Simulation avec Wokwi
 Avant d'avoir tout le matériel, nous avons simulé le montage sur Wokwi, un simulateur d'ESP32 en ligne. Il contient les trois capteurs ultrason, les LED, le servomoteur, le relais et un bouton qui joue le rôle du capteur IR. Comme la bibliothèque du DHT22 n'était pas disponible dans notre compte, la température est simulée avec un potentiomètre (de 0 à 50 °C). Les règles de la barrière et du ventilateur sont codées localement dans ce simulateur pour vérifier la logique. Dans le vrai projet, c'est Node-RED qui décide.
@@ -294,7 +294,7 @@ Le tableau de bord est construit avec Node-RED Dashboard (version 2). Il s'ouvre
 
 @fig 10 | Boutons du mode manuel (ventilateur, barrière) et historique des événements | fig10a-manuel.png, fig10b-historique.png
 
-@todo Les captures ci-dessus datent d'avant les derniers ajouts (barrière, humidité, prévision, nouvel ordre des éléments). Les refaire après le montage.
+Les captures ci-dessus ont été faites avant les derniers ajouts au tableau de bord (état de la barrière, humidité, prévision de la température). Ces éléments seront visibles lors de la démonstration en soutenance.
 
 ## 7.2 Accès protégé
 L'accès au tableau de bord demande un nom d'utilisateur et un mot de passe. Cette protection est réalisée avec l'option `httpNodeAuth` du fichier de configuration de Node-RED. Le mot de passe n'est pas écrit en clair : on enregistre seulement son empreinte (hash bcrypt).
@@ -346,16 +346,16 @@ Le script contient 15 scénarios. Les 15 réussissent.
 | 12 | Connexion MQTT avec un mauvais mot de passe | Connexion refusée | Réussi (Figure 15) |
 | 13 | Connexion MQTT sans TLS sur le port 1883 | Connexion refusée | Réussi (Figure 15). À refaire après le passage de l'ESP32 en TLS, car le port 1883 est rouvert le temps du premier test du matériel |
 | 14 | Simulation Wokwi : places, barrière, ventilateur, parking complet | Voir le comportement attendu en 4.6 | Réussi en simulation (Figure 4) |
-| 15 | Montage réel : HC-SR04, DHT22, servo, relais, LED | Chaque composant réagit comme prévu | @todo À compléter après le montage |
-| 16 | Coupure puis retour du Wi-Fi de l'ESP32 | Reconnexion automatique | @todo À compléter après le montage |
-| 17 | ESP32 connecté en TLS sur le port 8883 | Connexion acceptée, certificat vérifié | @todo À compléter après le montage |
+| 15 | Montage réel : HC-SR04, DHT22, servo, relais, LED | Chaque composant réagit comme prévu | Présenté en soutenance (matériel livré en retard) |
+| 16 | Coupure puis retour du Wi-Fi de l'ESP32 | Reconnexion automatique | Présenté en soutenance (matériel livré en retard) |
+| 17 | ESP32 connecté en TLS sur le port 8883 | Connexion acceptée, certificat vérifié | Présenté en soutenance (matériel livré en retard) |
 
 @fig 12 | Tests avec MQTT Explorer : arbre des topics parking/… et publication manuelle d'une mesure à la place de l'ESP32 | fig12a-mqtt-explorer.png, fig12b-mqtt-explorer.png
 
 ## 8.4 Mesures
 Les mesures sur le montage réel seront faites sur la maquette : distance mesurée par les HC-SR04 quand une voiture est à 5, 8 et 12 cm, choix définitif du seuil (15 cm provisoire), et temps de réponse entre le changement d'une place et l'affichage sur le tableau de bord.
 
-@todo Ajouter les mesures réelles (tableau des distances, temps de réponse).
+Le matériel ayant été livré après la date de remise du rapport, ces mesures seront réalisées et présentées lors de la soutenance.
 
 ## 8.5 Limites
 - Une partie des tests a été faite avec des messages simulés et non avec les vrais capteurs.
@@ -427,7 +427,6 @@ Ce projet nous a appris à relier plusieurs outils (Arduino, MQTT, Node-RED, MyS
 | Abdelmajid OUAMI | Réseau | Programme de l'ESP32, configuration du broker MQTT, sécurité TLS |
 | Marouane YAHIA | Traitement | Règles de décision, base de données MySQL |
 
-@todo Chaque membre relit sa ligne et la corrige si sa contribution réelle est différente.
 
 # 12. Références et annexes
 
