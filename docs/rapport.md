@@ -70,7 +70,7 @@ Nous réalisons une maquette de parking à 3 places avec :
 - **Maintenabilité** : code commenté, mots de passe séparés du code, dépôt Git avec un fichier README, tests automatiques des règles.
 
 ## 2.5 Choix de réalisation
-Nous avons choisi une réalisation **hybride** : une maquette en carton avec de petites voitures, complétée par la simulation. Le matériel arrive progressivement. En attendant, la partie logicielle a été testée avec des messages MQTT envoyés à la main, et la logique des capteurs et des actionneurs a été testée avec le simulateur Wokwi. La simulation n'est donc pas notre choix final, mais un moyen de valider le travail avant le montage.
+Nous avons choisi une réalisation **hybride** : une maquette en carton avec de petites voitures, complétée par la simulation. Le matériel a été livré tard. En attendant, la partie logicielle a été testée avec des messages MQTT envoyés à la main, et la logique des capteurs et des actionneurs a été testée avec le simulateur Wokwi. La simulation n'est donc pas notre choix final, mais un moyen de valider le travail avant le montage.
 
 # 3. Architecture du système
 
@@ -212,7 +212,7 @@ Le flux fonctionne en plusieurs étapes :
 3. Une fonction appelée « Règles » garde en mémoire l'état des 3 places, la dernière température et la dernière humidité, calcule les statistiques et applique les règles de décision.
 4. Cette fonction a quatre sorties : les statistiques pour le tableau de bord, la commande de la barrière, la commande de la ventilation et un événement à enregistrer en base.
 5. Les commandes sont publiées avec un nœud MQTT de sortie sur les topics `parking/barriere/commande` et `parking/zone1/ventilation`.
-6. Une fonction « Dispatch » distribue les statistiques aux différents éléments du tableau de bord.
+6. Une fonction « Vers supervision » regroupe les statistiques, l'état de la barrière, la prévision et l'historique pour la page « Supervision » ; une fonction « Dispatch » alimente les widgets de la page « Détails ».
 7. Une fonction « État barrière » affiche l'état réel de la barrière renvoyé par l'ESP32.
 8. Une chaîne « Prévision » interroge la base toutes les minutes et calcule la température prévue (voir 6.6).
 
@@ -274,27 +274,24 @@ Il faut au moins 5 mesures pour faire un calcul ; sinon le tableau de bord affic
 # 7. Couche application
 
 ## 7.1 Le tableau de bord
-Le tableau de bord est construit avec Node-RED Dashboard (version 2). Il s'ouvre dans un navigateur, à l'adresse du PC qui exécute Node-RED, et se met à jour en direct.
+Le tableau de bord est construit avec Node-RED Dashboard (version 2). La page principale, « Supervision », est un composant que nous avons écrit nous-mêmes (HTML, CSS et Vue.js dans un nœud ui-template, fichier `node-red/supervision.vue`). Elle s'ouvre dans un navigateur, à l'adresse du PC qui exécute Node-RED, et se met à jour en direct à chaque message MQTT. Une deuxième page, « Détails », garde les widgets standard (jauges, courbe, texte).
 
 | Élément | Contenu |
 |---|---|
-| État du parking | Le texte « Places disponibles : N » ou « PARKING COMPLET » |
-| Places libres | Une jauge de 0 à 3 : rouge quand il n'y a plus de place, verte quand le parking est vide |
-| Taux de remplissage | Une jauge de 0 à 100 % (vert jusqu'à 40 %, orange jusqu'à 70 %, rouge au-delà) |
-| Barrière | Le texte OUVERTE ou FERMEE, renvoyé par l'ESP32 |
-| Humidité | La dernière humidité mesurée, en % |
-| Température | Une courbe de l'évolution de la température sur 24 heures |
-| Prévision | La température prévue à +30 minutes et sa tendance |
-| Ventilateur | Le texte ON ou OFF |
-| Alertes | Une notification à l'écran quand le parking devient complet et quand la température est critique |
-| Commandes | Interrupteur « Mode manuel », boutons « Ventilateur ON », « Ventilateur OFF » et « Ouvrir la barrière » |
-| Historique | Un tableau des 10 derniers événements, lu dans la base MySQL et rafraîchi toutes les 10 secondes |
+| Bandeau d'alerte | « PARKING COMPLET » quand il n'y a plus de place (R2), alerte rouge quand la température est critique (R4) |
+| Places libres | Le nombre de places libres sur 3, avec l'état de chaque place (P1, P2, P3) en vert ou en rouge |
+| Taux de remplissage | Un anneau qui se remplit de 0 à 100 % et le nombre de véhicules garés |
+| Température | La dernière mesure, l'humidité, le seuil de 28 °C et la prévision à +30 minutes avec sa tendance |
+| Ventilateur | ON ou OFF ; l'hélice tourne quand la ventilation est active |
+| Barrière | Ouverte ou Fermée, renvoyé par l'ESP32, avec la lisse qui se lève |
+| Plan du parking | Les 3 places vues de dessus : voiture et LED rouge si la place est occupée, LED verte sinon |
+| Courbe | L'évolution de la température de la zone 1, avec les deux seuils de l'hystérésis (26 °C et 28 °C) |
+| Commandes | Interrupteur « Mode manuel », boutons « Ouvrir la barrière », « Ventilateur ON » et « Ventilateur OFF » (actifs seulement en mode manuel) |
+| Historique | Les 10 derniers événements, lus dans la base MySQL |
 
-@fig 9 | Tableau de bord avec 3 places libres (gauche) et en état « parking complet » avec la courbe de température (droite) | fig09a-dashboard.png, fig09b-complet.png
+@fig 9 | Page « Supervision » : parking avec une place libre et barrière ouverte (gauche), puis parking complet avec ventilation active au-dessus de 28 °C (droite) | fig09a-dashboard.png, fig09b-complet.png
 
-@fig 10 | Boutons du mode manuel (ventilateur, barrière) et historique des événements | fig10a-manuel.png, fig10b-historique.png
-
-Les captures ci-dessus ont été faites avant les derniers ajouts au tableau de bord (état de la barrière, humidité, prévision de la température). Ces éléments seront visibles lors de la démonstration en soutenance.
+@fig 10 | Commandes manuelles et historique des événements enregistrés dans MySQL | fig10-commandes-historique.png
 
 ## 7.2 Accès protégé
 L'accès au tableau de bord demande un nom d'utilisateur et un mot de passe. Cette protection est réalisée avec l'option `httpNodeAuth` du fichier de configuration de Node-RED. Le mot de passe n'est pas écrit en clair : on enregistre seulement son empreinte (hash bcrypt).
@@ -309,7 +306,7 @@ Nous avons testé le système en quatre étapes :
 1. **Tests automatiques des règles** : un script (`node-red/test-regles.js`) exécute le code des fonctions Node-RED avec des scénarios et vérifie les décisions, sans matériel ni broker.
 2. **Chaîne logicielle** (MQTT, Node-RED, MySQL, tableau de bord) avec des messages envoyés à la main depuis l'outil MQTT Explorer à la place de l'ESP32.
 3. **Logique des capteurs et des actionneurs** avec le simulateur Wokwi.
-4. **Montage réel** avec l'ESP32 et les capteurs, au fur et à mesure de l'arrivée du matériel.
+4. **Montage réel** avec l'ESP32 et les capteurs, présenté lors de la soutenance.
 
 ## 8.2 Tests automatiques des règles
 Le script contient 15 scénarios. Les 15 réussissent.
