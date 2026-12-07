@@ -153,9 +153,9 @@ La maquette est une plaque en carton avec une route et trois places, qui forment
 
 @fig 5 | Câblage en cours : capteurs HC-SR04 reliés à la breadboard et à l'ESP32 (gauche), puis montage avec le capteur IR, le servomoteur, le relais et le ventilateur (droite) | fig05a-cablage.png, fig05b-montage.png
 
-@fig 6 | Montage installé sur la maquette : vue de dessus (gauche) et vue de face avec les capteurs HC-SR04 au fond des places et le ventilateur (droite) | fig06a-montage-dessus.png, fig06b-montage-face.png
+@fig 6 | Montage installé sur la maquette : vue de dessus (gauche) et vue en perspective avec les capteurs HC-SR04 au fond des places et le ventilateur (droite) | fig06a-montage-dessus.png, fig06b-montage-face.png
 
-@fig 7 | Vue de côté : ESP32, breadboard avec les LED, capteur IR et servomoteur de la barrière à l'entrée | fig07-montage-cote.png
+@fig 7 | Vue rapprochée du montage : ESP32, breadboard avec les LED, relais, servomoteur de la barrière et capteur IR à l'entrée | fig07-montage-cote.png
 
 
 ## 4.6 Simulation avec Wokwi
