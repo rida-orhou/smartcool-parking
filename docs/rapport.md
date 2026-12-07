@@ -147,17 +147,21 @@ La broche ECHO du HC-SR04 sort un signal de 5 V, alors que les entrées de l'ESP
 
 La maquette est une plaque en carton avec une route et trois places, qui forment la **zone 1** du parking. Un capteur HC-SR04 est fixé au fond de chaque place, face à la voiture, à 5 à 12 cm du nez de la voiture. Deux LED (rouge et verte) indiquent l'état de la place. À l'entrée se trouvent le capteur infrarouge et la barrière commandée par le servomoteur. Le capteur de température et le ventilateur de la zone sont placés sur le bord de la route. L'ESP32, la breadboard et l'alimentation sont cachés sous la plaque.
 
-**Retard de livraison du matériel.** Le matériel commandé a été livré avec du retard, quelques jours avant la remise du rapport. La maquette est terminée (figure 4) et le câblage des composants est en cours (figure 5). Pour illustrer le fonctionnement prévu, nous avons aussi réalisé une vue 3D animée (figure 3, à droite) ; il s'agit d'une illustration, pas d'une photo. Une vidéo de cette animation se trouve dans le dépôt (`docs/video`). Le reste de la chaîne a été validé en amont : logique des capteurs et des actionneurs sous Wokwi, traitement et tableau de bord avec des messages MQTT simulés, et 15 tests automatiques réussis. Les tests sur le montage réel et les mesures seront présentés lors de la soutenance.
+**Retard de livraison du matériel.** Le matériel commandé a été livré avec du retard, quelques jours avant la remise du rapport. La maquette est terminée (figure 4). Le câblage a d'abord été préparé sur la breadboard (figure 5), puis tous les composants ont été installés sur la maquette (figures 6 et 7) : un capteur HC-SR04 au fond de chaque place, le capteur IR et le servomoteur à l'entrée, le ventilateur et le relais au bord de la zone, l'ESP32 et la breadboard sur le côté. Pour illustrer le fonctionnement prévu, nous avons aussi réalisé une vue 3D animée (figure 3, à droite) ; il s'agit d'une illustration, pas d'une photo. Une vidéo de cette animation se trouve dans le dépôt (`docs/video`). Le reste de la chaîne a été validé en amont : logique des capteurs et des actionneurs sous Wokwi, traitement et tableau de bord avec des messages MQTT simulés, et 15 tests automatiques réussis. Les tests de fonctionnement sur ce montage et les mesures seront présentés lors de la soutenance.
 
 @fig 4 | Maquette réalisée : trois places (P1 à P3), route d'accès et panneau du boîtier de commande | fig04-maquette-photo.png
 
 @fig 5 | Câblage en cours : capteurs HC-SR04 reliés à la breadboard et à l'ESP32 (gauche), puis montage avec le capteur IR, le servomoteur, le relais et le ventilateur (droite) | fig05a-cablage.png, fig05b-montage.png
 
+@fig 6 | Montage installé sur la maquette : vue de dessus (gauche) et vue de face avec les capteurs HC-SR04 au fond des places et le ventilateur (droite) | fig06a-montage-dessus.png, fig06b-montage-face.png
+
+@fig 7 | Vue de côté : ESP32, breadboard avec les LED, capteur IR et servomoteur de la barrière à l'entrée | fig07-montage-cote.png
+
 
 ## 4.6 Simulation avec Wokwi
 Avant d'avoir tout le matériel, nous avons simulé le montage sur Wokwi, un simulateur d'ESP32 en ligne. Il contient les trois capteurs ultrason, les LED, le servomoteur, le relais et un bouton qui joue le rôle du capteur IR. Comme la bibliothèque du DHT22 n'était pas disponible dans notre compte, la température est simulée avec un potentiomètre (de 0 à 50 °C). Les règles de la barrière et du ventilateur sont codées localement dans ce simulateur pour vérifier la logique. Dans le vrai projet, c'est Node-RED qui décide.
 
-@fig 6 | Simulation Wokwi du montage (circuit : ESP32, 3 HC-SR04, LED, servo, relais) et moniteur série | fig04-wokwi.png
+@fig 8 | Simulation Wokwi du montage (circuit : ESP32, 3 HC-SR04, LED, servo, relais) et moniteur série | fig04-wokwi.png
 
 # 5. Couche réseau et passerelle
 
@@ -206,9 +210,9 @@ C'est la couche qui décide. Elle reçoit les mesures, calcule le nombre de plac
 
 ## 6.2 Le flux Node-RED
 
-@fig 7 | Flux Node-RED complet (MQTT in, fonction « Règles », SQL, commandes MQTT, tableau de bord) | fig05-flux.png
+@fig 9 | Flux Node-RED complet (MQTT in, fonction « Règles », SQL, commandes MQTT, tableau de bord) | fig05-flux.png
 
-@fig 8 | Détail de la fonction « Règles » et des nœuds du tableau de bord | fig06-regles.png
+@fig 10 | Détail de la fonction « Règles » et des nœuds du tableau de bord | fig06-regles.png
 
 Le flux fonctionne en plusieurs étapes :
 
@@ -262,9 +266,9 @@ Nous utilisons MySQL avec une base nommée `smartcool` qui contient trois tables
 
 La colonne horodatage se remplit toute seule avec la date et l'heure de l'enregistrement. Node-RED utilise un compte MySQL séparé qui a seulement le droit de lire (SELECT) et d'écrire (INSERT) dans cette base, et pas de la modifier ou de la supprimer. Le script de création des tables est en annexe A.
 
-@fig 9 | Tables occupation et temperature dans MySQL Workbench | fig07a-mysql.png, fig07b-mysql.png
+@fig 11 | Tables occupation et temperature dans MySQL Workbench | fig07a-mysql.png, fig07b-mysql.png
 
-@fig 10 | Table evenements (ventilateur, barrière, alertes) enregistrée par Node-RED | fig08-evenements.png
+@fig 12 | Table evenements (ventilateur, barrière, alertes) enregistrée par Node-RED | fig08-evenements.png
 
 ## 6.6 Bonus : prévision de la température
 Pour anticiper une surchauffe, Node-RED calcule chaque minute une prévision de la température à 30 minutes :
@@ -294,14 +298,14 @@ Le tableau de bord est construit avec Node-RED Dashboard (version 2). La page pr
 | Commandes | Interrupteur « Mode manuel », boutons « Ouvrir la barrière », « Ventilateur ON » et « Ventilateur OFF » (actifs seulement en mode manuel) |
 | Historique | Les 10 derniers événements, lus dans la base MySQL |
 
-@fig 11 | Page « Supervision » : parking avec une place libre et barrière ouverte (gauche), puis parking complet avec ventilation active au-dessus de 28 °C (droite) | fig09a-dashboard.png, fig09b-complet.png
+@fig 13 | Page « Supervision » : parking avec une place libre et barrière ouverte (gauche), puis parking complet avec ventilation active au-dessus de 28 °C (droite) | fig09a-dashboard.png, fig09b-complet.png
 
-@fig 12 | Commandes manuelles et historique des événements enregistrés dans MySQL | fig10-commandes-historique.png
+@fig 14 | Commandes manuelles et historique des événements enregistrés dans MySQL | fig10-commandes-historique.png
 
 ## 7.2 Accès protégé
 L'accès au tableau de bord demande un nom d'utilisateur et un mot de passe. Cette protection est réalisée avec l'option `httpNodeAuth` du fichier de configuration de Node-RED. Le mot de passe n'est pas écrit en clair : on enregistre seulement son empreinte (hash bcrypt).
 
-@fig 13 | Fenêtre de connexion demandée avant d'accéder au tableau de bord | fig11-login.png
+@fig 15 | Fenêtre de connexion demandée avant d'accéder au tableau de bord | fig11-login.png
 
 # 8. Tests et résultats
 
@@ -344,20 +348,20 @@ Le script contient 15 scénarios. Les 15 réussissent.
 | 8 | Affichage de l'historique sur le tableau de bord | Les événements apparaissent, sans doublon | Réussi |
 | 9 | Mode manuel, boutons du ventilateur | Le ventilateur suit les boutons | Réussi |
 | 10 | Connexion MQTT avec TLS sur le port 8883 | Connexion réussie (MQTT Explorer et Node-RED) | Réussi |
-| 11 | Connexion au tableau de bord | Fenêtre de connexion affichée, accès avec le bon mot de passe | Réussi (Figure 13) |
-| 12 | Connexion MQTT avec un mauvais mot de passe | Connexion refusée | Réussi (Figure 17) |
-| 13 | Connexion MQTT sans TLS sur le port 1883 | Connexion refusée | Réussi (Figure 17). Le port 1883 est ouvert seulement pour le premier test du matériel, puis refermé |
-| 14 | Simulation Wokwi : places, barrière, ventilateur, parking complet | Voir le comportement attendu en 4.6 | Réussi en simulation (Figure 6) |
-| 15 | Montage réel : HC-SR04, DHT22, servo, relais, LED | Chaque composant réagit comme prévu | Présenté en soutenance (matériel livré en retard) |
-| 16 | Coupure puis retour du Wi-Fi de l'ESP32 | Reconnexion automatique | Présenté en soutenance (matériel livré en retard) |
-| 17 | ESP32 connecté en TLS sur le port 8883 | Connexion acceptée, certificat vérifié | Présenté en soutenance (matériel livré en retard) |
+| 11 | Connexion au tableau de bord | Fenêtre de connexion affichée, accès avec le bon mot de passe | Réussi (Figure 15) |
+| 12 | Connexion MQTT avec un mauvais mot de passe | Connexion refusée | Réussi (Figure 19) |
+| 13 | Connexion MQTT sans TLS sur le port 1883 | Connexion refusée | Réussi (Figure 19). Le port 1883 est ouvert seulement pour le premier test du matériel, puis refermé |
+| 14 | Simulation Wokwi : places, barrière, ventilateur, parking complet | Voir le comportement attendu en 4.6 | Réussi en simulation (Figure 8) |
+| 15 | Montage réel : HC-SR04, DHT22, servo, relais, LED | Chaque composant réagit comme prévu | Montage terminé, test présenté en soutenance |
+| 16 | Coupure puis retour du Wi-Fi de l'ESP32 | Reconnexion automatique | Montage terminé, test présenté en soutenance |
+| 17 | ESP32 connecté en TLS sur le port 8883 | Connexion acceptée, certificat vérifié | Montage terminé, test présenté en soutenance |
 
-@fig 14 | Tests avec MQTT Explorer : arbre des topics parking/… et publication manuelle d'une mesure à la place de l'ESP32 | fig12a-mqtt-explorer.png, fig12b-mqtt-explorer.png
+@fig 16 | Tests avec MQTT Explorer : arbre des topics parking/… et publication manuelle d'une mesure à la place de l'ESP32 | fig12a-mqtt-explorer.png, fig12b-mqtt-explorer.png
 
 ## 8.4 Mesures
 Les mesures sur le montage réel seront faites sur la maquette : distance mesurée par les HC-SR04 quand une voiture est à 5, 8 et 12 cm, choix définitif du seuil (15 cm provisoire), et temps de réponse entre le changement d'une place et l'affichage sur le tableau de bord.
 
-Le matériel ayant été livré peu avant la remise du rapport, le montage n'était pas encore terminé : ces mesures seront réalisées et présentées lors de la soutenance.
+Le matériel ayant été livré peu avant la remise du rapport, le montage vient d'être terminé : ces mesures seront réalisées et présentées lors de la soutenance.
 
 ## 8.5 Limites
 - Une partie des tests a été faite avec des messages simulés et non avec les vrais capteurs.
@@ -393,11 +397,11 @@ Le certificat du serveur était d'abord valable seulement pour `localhost` et `1
 
 La clé privée de la CA et celle du serveur restent sur le PC du broker. Seul le certificat public de la CA est copié chez les clients.
 
-@fig 15 | Connexion MQTT chiffrée (TLS, port 8883) et données reçues | fig13a-tls.png, fig13b-tls.png
+@fig 17 | Connexion MQTT chiffrée (TLS, port 8883) et données reçues | fig13a-tls.png, fig13b-tls.png
 
-@fig 16 | Le broker écoute sur le port 8883 (netstat) | fig14-netstat.png
+@fig 18 | Le broker écoute sur le port 8883 (netstat) | fig14-netstat.png
 
-@fig 17 | Tests négatifs : « Connection refused: Not authorized » avec un mauvais mot de passe (gauche) et « Disconnected from server » sur le port 1883 désactivé (droite) | fig15a-refus.png, fig15b-1883.png
+@fig 19 | Tests négatifs : « Connection refused: Not authorized » avec un mauvais mot de passe (gauche) et « Disconnected from server » sur le port 1883 désactivé (droite) | fig15a-refus.png, fig15b-1883.png
 
 ## 9.3 Limites de la sécurité
 - Le certificat est auto-signé : il convient pour un projet, mais un système réel utiliserait une vraie autorité de certification.
