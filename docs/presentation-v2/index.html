@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCool Parking · Soutenance</title>
+<style>
+:root{
+  --paper:#F3EFE6;--paper2:#EAE4D7;--card:#FBF9F4;--ink:#13202F;--ink2:#34465A;--mut:#7B8796;--line:#D8D0BF;
+  --cool:#0F7C8C;--cool2:#BFE3E6;--heat:#E2601B;--heat2:#F8D4BF;--red:#C2362E;--green:#2E8B57;
+  --disp:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;--text:"Segoe UI",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1a17;overflow:hidden}
+body{font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;
+  background:
+    linear-gradient(rgba(19,32,47,.045) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(19,32,47,.045) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(rgba(19,32,47,.07) 1px,transparent 1px) 0 0/200px 200px,
+    linear-gradient(90deg,rgba(19,32,47,.07) 1px,transparent 1px) 0 0/200px 200px,
+    radial-gradient(1200px 700px at 70% 30%,#F8F5EE,var(--paper));}
+.slide{position:absolute;inset:0;padding:150px 120px 90px;visibility:hidden}
+.slide.active{visibility:visible}
+/* filigrane : grand numéro */
+.slide .bignum{position:absolute;right:70px;bottom:-60px;font:700 420px/1 var(--serif);font-style:italic;color:transparent;-webkit-text-stroke:2px rgba(19,32,47,.08);pointer-events:none;letter-spacing:-10px}
+/* en-tête */
+#head{position:absolute;left:0;right:0;top:0;height:96px;display:flex;align-items:center;padding:0 120px;gap:28px;z-index:5;border-bottom:1px solid var(--line);background:rgba(243,239,230,.82);transition:opacity .4s}
+#head.hide{opacity:0}
+#head .logo{display:flex;align-items:center;gap:14px;font:600 22px var(--disp);letter-spacing:.5px}
+#head .logo i{width:38px;height:38px;border-radius:9px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 22px var(--disp);font-style:normal}
+#head .logo b{color:var(--cool)}
+#tabs{margin-left:auto;display:flex;gap:6px}
+#tabs span{font:600 15px var(--disp);letter-spacing:2px;text-transform:uppercase;color:var(--mut);padding:10px 14px;border-radius:8px;position:relative;transition:color .3s}
+#tabs span.on{color:var(--ink)}
+#tabs span.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:var(--heat)}
+#tabs span.done{color:var(--ink2)}
+#pg{font:600 20px var(--mono);color:var(--ink2);min-width:84px;text-align:right}
+/* typo */
+.kick{font:600 18px var(--disp);letter-spacing:5px;text-transform:uppercase;color:var(--cool);display:flex;align-items:center;gap:16px}
+.kick::before{content:"";width:46px;height:2px;background:var(--heat)}
+h2{font:700 70px/1.04 var(--disp);letter-spacing:-1px;margin-top:18px;max-width:1500px}
+em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--heat);letter-spacing:0}
+em.c{color:var(--cool)}
+.mono{font-family:var(--mono)}
+/* apparition */
+.slide.active .a{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.d1{animation-delay:.12s!important}.d2{animation-delay:.24s!important}.d3{animation-delay:.36s!important}.d4{animation-delay:.48s!important}.d5{animation-delay:.6s!important}.d6{animation-delay:.72s!important}.d7{animation-delay:.84s!important}.d8{animation-delay:.96s!important}
+/* rideau de transition */
+#wipe{position:absolute;inset:0;background:var(--ink);z-index:20;transform:scaleX(0);transform-origin:left;pointer-events:none}
+#wipe.in{transition:transform .32s cubic-bezier(.7,0,.3,1);transform:scaleX(1)}
+#wipe.out{transition:transform .36s cubic-bezier(.7,0,.3,1);transform:scaleX(0);transform-origin:right}
+#wipe::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:var(--heat)}
+/* ---------- 1 · couverture ---------- */
+#s1{padding:0}
+#s1 .left{position:absolute;left:120px;top:110px;width:860px}
+#s1 .tag{display:inline-flex;gap:12px;align-items:center;font:600 17px var(--disp);letter-spacing:4px;text-transform:uppercase;color:var(--ink2);border:1.5px solid var(--ink);padding:10px 18px;border-radius:40px}
+#s1 .tag i{width:9px;height:9px;border-radius:50%;background:var(--heat)}
+#s1 h1{font:700 172px/.9 var(--disp);letter-spacing:-5px;margin-top:46px}
+#s1 h1 em{font-size:180px;letter-spacing:-4px;display:block;margin-top:6px}
+#s1 .sub{font:400 38px/1.3 var(--text);color:var(--ink2);margin-top:34px;max-width:780px}
+#s1 .sub b{color:var(--ink);font-weight:600}
+#s1 .team{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px;margin-top:56px;padding-top:30px;border-top:1.5px solid var(--ink)}
+#s1 .team div{font:600 25px var(--disp)}
+#s1 .team small{display:block;font:500 14px var(--disp);letter-spacing:2.5px;color:var(--mut);margin-top:5px}
+#s1 .meta{font-size:18px;color:var(--mut);margin-top:34px;line-height:1.5}
+#s1 .right{position:absolute;right:30px;top:40px;width:1000px;height:1000px}
+.iso{width:100%;height:100%;overflow:visible}
+.iso .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.iso .thin{stroke-width:1.2;stroke:var(--ink2)}
+.iso .dash{stroke-dasharray:10 9}
+.iso .draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .iso .draw{animation:drw 2.2s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+.iso .fillp{fill:var(--card)}
+.iso .lbl{font:600 17px var(--disp);letter-spacing:2px;fill:var(--ink2);text-transform:uppercase}
+.iso .lblv{font:600 26px var(--mono);fill:var(--ink)}
+.iso .car{transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .5s}
+.iso .car.off{opacity:0;transform:translateY(-120px)}
+.iso .led{transition:fill .3s}
+.iso .arm{transition:transform .5s cubic-bezier(.5,0,.3,1)}
+.iso .stamp{font:700 64px var(--disp);letter-spacing:8px;fill:none;stroke:var(--red);stroke-width:2.5;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+.iso .stampbox{fill:none;stroke:var(--red);stroke-width:4;transition:opacity .3s}
+.iso .air{stroke:var(--cool);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:14 16;opacity:0;transition:opacity .4s}
+.iso .air.on{opacity:1;animation:air .9s linear infinite}
+@keyframes air{to{stroke-dashoffset:-30}}
+.iso .blades{transform-box:fill-box;transform-origin:center}
+.iso .blades.on{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.iso .msg{font:500 18px var(--mono);transition:opacity .4s,transform .6s;}
+#s1 .live{position:absolute;right:120px;bottom:70px;display:flex;align-items:center;gap:12px;font:600 16px var(--disp);letter-spacing:3px;color:var(--ink2);text-transform:uppercase}
+#s1 .live i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(46,139,87,.5);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 12px rgba(46,139,87,0)}100%{box-shadow:0 0 0 0 rgba(46,139,87,0)}}
+/* ---------- 2 · besoin ---------- */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:70px;border-top:1.5px solid var(--ink)}
+.cols3 .col{padding:34px 44px 30px 0;margin-right:44px;border-right:1px solid var(--line)}
+.cols3 .col:last-child{border-right:0;margin-right:0}
+.col .n{font:400 96px/1 var(--serif);font-style:italic;color:var(--heat)}
+.col .n.c{color:var(--cool)}
+.col h3{font:700 44px var(--disp);margin:18px 0 14px;display:flex;align-items:center;gap:16px}
+.col h3 svg{width:40px;height:40px}
+.col p{font-size:25px;line-height:1.5;color:var(--ink2)}
+.col p b{color:var(--ink)}
+.goal2{margin-top:56px;display:flex;align-items:center;gap:36px;background:var(--ink);color:var(--paper);border-radius:20px;padding:34px 46px}
+.goal2 .lab{font:600 18px var(--disp);letter-spacing:5px;color:var(--heat);white-space:nowrap}
+.goal2 p{font-size:29px;line-height:1.45}
+.goal2 p b{color:#fff}
+.goal2 em{color:#FFB48A}
+/* ---------- 3 · démo ---------- */
+.demo{display:grid;grid-template-columns:1.62fr 1fr;gap:60px;margin-top:46px;align-items:start}
+.monitor{background:#0B1622;border-radius:26px;padding:18px;box-shadow:0 30px 60px -25px rgba(19,32,47,.55),0 0 0 1.5px var(--ink)}
+.monitor .scr{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#08131F}
+.monitor iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.monitor .cap{display:flex;justify-content:space-between;align-items:center;padding:14px 8px 2px;color:#8FA5BB;font:600 14px var(--disp);letter-spacing:3px}
+.monitor .cap i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34D399;margin-right:10px}
+.tl{position:relative;padding-left:0}
+.st{display:grid;grid-template-columns:76px 1fr;gap:6px 18px;padding:15px 0;border-bottom:1px solid var(--line);position:relative;transition:opacity .3s}
+.st:first-child{border-top:1.5px solid var(--ink)}
+.st .k{font:400 44px/1 var(--serif);font-style:italic;color:var(--mut);transition:color .3s}
+.st b{font:700 25px var(--disp);display:block;color:var(--ink2);transition:color .3s}
+.st small{font-size:18px;color:var(--mut)}
+.st .bar{grid-column:1/-1;height:3px;background:var(--line);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
+.st .bar i{display:block;height:100%;width:0;background:var(--cool)}
+.st.on .k{color:var(--cool)}.st.on b{color:var(--ink)}.st.on .bar{opacity:1}
+.st.h.on .k{color:var(--heat)}.st.h .bar i{background:var(--heat)}
+.st.done .k{color:var(--ink)}.st.done b{color:var(--ink)}
+/* ---------- 4 · architecture ---------- */
+.arch{position:relative;margin-top:60px;height:640px}
+.arch svg.lines{position:absolute;left:-120px;top:0;width:1920px;height:640px;overflow:visible}
+.arch .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;position:relative}
+.arch .c{padding-top:150px}
+.arch .c .layer{font:600 16px var(--disp);letter-spacing:4px;color:var(--cool);text-transform:uppercase}
+.arch .c.app .layer{color:var(--heat)}
+.arch .c h3{font:700 38px/1.1 var(--disp);margin:10px 0 18px}
+.arch .c ul{list-style:none}
+.arch .c li{font-size:22px;color:var(--ink2);padding:7px 0;border-bottom:1px dashed var(--line)}
+.arch .ret{position:absolute;left:0;right:0;top:575px;text-align:center;font-size:22px;color:var(--heat)}
+.arch .ret b{font-weight:600}
+.topics{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.ticket{font:500 19px var(--mono);padding:9px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card)}
+.ticket.h{border-color:var(--heat);color:var(--heat)}
+/* ---------- 5 · règles ---------- */
+.rules5{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;margin-top:44px;align-items:start}
+.chart{background:var(--card);border:1.5px solid var(--ink);border-radius:20px;padding:20px 22px 8px}
+.chart svg{width:100%;display:block}
+.chart .draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .chart .draw{animation:drw 2.4s .5s cubic-bezier(.5,0,.3,1) forwards}
+.rtab{border-top:1.5px solid var(--ink)}
+.rr{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:19px 0;border-bottom:1px solid var(--line);align-items:center}
+.rr .id{font:400 42px/1 var(--serif);font-style:italic;color:var(--cool)}
+.rr.h .id{color:var(--heat)}.rr.r .id{color:var(--red)}
+.rr b{font:700 25px var(--disp);display:block}
+.rr span{font-size:20px;color:var(--ink2)}
+.bonus{margin-top:22px;display:flex;gap:16px;align-items:center;font-size:20px;color:var(--ink2)}
+.bonus i{font:600 14px var(--disp);letter-spacing:3px;color:var(--paper);background:var(--heat);padding:6px 12px;border-radius:6px;font-style:normal}
+/* ---------- 6 · maquette ---------- */
+.mq{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:44px}
+.plate{background:var(--card);border:1.5px solid var(--ink);border-radius:20px;padding:16px}
+.plate img{width:100%;border-radius:10px;display:block}
+.plate .fc{display:flex;justify-content:space-between;font:600 15px var(--disp);letter-spacing:2.5px;color:var(--mut);padding:14px 6px 2px;text-transform:uppercase}
+.pins{border-top:1.5px solid var(--ink)}
+.pins .gh{font:600 15px var(--disp);letter-spacing:4px;color:var(--cool);padding:16px 0 6px;text-transform:uppercase}
+.pins .gh.o{color:var(--heat)}
+.pr{display:grid;grid-template-columns:1fr auto 86px;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pr b{font:700 23px var(--disp)}
+.pr small{display:block;font-size:17px;color:var(--mut);margin-top:2px}
+.pr .g{font:500 19px var(--mono);color:var(--ink)}
+.pr .v{font:600 15px var(--mono);text-align:center;padding:5px 0;border-radius:6px}
+.v5{background:var(--heat2);color:#9A3A0A}.v3{background:var(--cool2);color:#0B5560}
+.warn{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.warn div{font-size:18px;line-height:1.4;color:var(--ink2);padding-left:16px;border-left:3px solid var(--heat)}
+.warn b{color:var(--ink);display:block;font:700 19px var(--disp);margin-bottom:3px}
+/* ---------- 7 · tableau de bord ---------- */
+.dash{position:relative;margin-top:40px;height:690px}
+.shotf{position:absolute;background:#0B1622;border-radius:18px;padding:10px;box-shadow:0 30px 60px -28px rgba(19,32,47,.6),0 0 0 1.5px var(--ink)}
+.shotf img{display:block;width:100%;border-radius:10px}
+.shotf.a1{left:0;top:0;width:880px}
+.shotf.a2{left:590px;top:235px;width:660px;transform:rotate(1.2deg)}
+.shotf .lab{position:absolute;top:-16px;left:24px;font:700 15px var(--disp);letter-spacing:3px;padding:7px 14px;border-radius:6px;background:var(--ink);color:var(--paper)}
+.shotf.a2 .lab{background:var(--red)}
+.feat{position:absolute;right:0;top:0;width:400px;border-top:1.5px solid var(--ink)}
+.feat div{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:21px;color:var(--ink2)}
+.feat div i{font:400 26px/1 var(--serif);font-style:italic;color:var(--cool)}
+.feat div.h i{color:var(--heat)}
+/* ---------- 8 · sécurité ---------- */
+.sec8{display:grid;grid-template-columns:1.35fr 1fr;gap:70px;margin-top:50px}
+.lay{border-top:1.5px solid var(--ink)}
+.lr{display:grid;grid-template-columns:90px 1fr;gap:22px;padding:24px 0;border-bottom:1px solid var(--line)}
+.lr .n{font:400 64px/1 var(--serif);font-style:italic;color:var(--cool)}
+.lr h3{font:700 32px var(--disp)}
+.lr p{font-size:21px;color:var(--ink2);margin:6px 0 12px}
+.term{display:inline-block;font:500 18px var(--mono);background:var(--ink);color:#CFE6EA;padding:8px 14px;border-radius:8px}
+.term.bad{color:#FFB3A8}
+.term::before{content:"$ ";color:#6F8396}
+.ring{position:relative;background:var(--card);border:1.5px solid var(--ink);border-radius:22px;padding:40px;text-align:center}
+.ring svg{width:330px;height:330px}
+.ring .val{position:absolute;left:0;right:0;top:150px;font:700 110px/1 var(--disp);letter-spacing:-3px}
+.ring .val small{font-size:48px;color:var(--mut)}
+.ring h3{font:700 30px var(--disp);margin-top:10px}
+.ring p{font-size:19px;color:var(--ink2);margin-top:8px;line-height:1.45}
+/* ---------- 9 · fin ---------- */
+#s9{padding:0}
+#s9 .l{position:absolute;left:120px;top:250px;width:820px}
+#s9 .t{font:700 200px/.9 var(--disp);letter-spacing:-6px;margin-top:30px}
+#s9 .t em{display:block;font-size:110px;letter-spacing:-2px;margin-top:22px}
+#s9 .repo{margin-top:60px;display:inline-flex;align-items:center;gap:14px;font:500 24px var(--mono);border:1.5px solid var(--ink);border-radius:12px;padding:14px 22px;background:var(--card)}
+#s9 .repo svg{width:28px;height:28px}
+#s9 .r{position:absolute;right:20px;top:60px;width:980px;height:980px}
+/* pied et outils */
+#notes{position:absolute;left:120px;right:120px;bottom:24px;z-index:30;background:var(--ink);color:var(--paper);border-radius:18px;padding:24px 30px;font-size:24px;line-height:1.45;display:none;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+#notes.show{display:block}
+#notes .who{font:700 16px var(--disp);letter-spacing:3px;color:var(--heat);margin-bottom:8px}
+#hud{position:absolute;right:28px;bottom:22px;z-index:25;font:600 22px var(--mono);color:var(--mut);display:none}
+#hud.show{display:block}
+#hud.run{color:var(--ink)}#hud.low{color:var(--heat)}#hud.over{color:var(--red)}
+#help{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:25;font:500 17px var(--disp);letter-spacing:1px;color:var(--paper);background:var(--ink);padding:10px 20px;border-radius:30px;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+#help.show{opacity:.92}
+#prog{position:absolute;left:0;bottom:0;height:5px;background:var(--heat);z-index:6;transition:width .5s}
+body.idle{cursor:none}
+/* mode capture */
+body.shot .slide.active .a{animation:none}
+body.shot .slide.active .iso .draw,body.shot .slide.active .chart .draw{animation:none;stroke-dashoffset:0}
+/* vue présentateur */
+aside.notes{display:none}
+#pv{display:none}
+body.presenter #stage{display:none}
+body.presenter{background:#0E1520;color:#E8EEF4}
+body.presenter #pv{display:grid;position:fixed;inset:0;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:22px;padding:26px;font-family:var(--text)}
+#pv .top{grid-column:1/-1;display:flex;gap:18px;align-items:stretch}
+#pv .box{background:#172232;border-radius:16px;padding:14px 22px}
+#pv .box small{display:block;font:600 13px var(--disp);letter-spacing:3px;color:#8A9BB0}
+#pv .box b{font:700 52px/1.1 var(--disp)}
+#pv .box b.low{color:#FB923C}#pv .box b.over{color:#F87171}
+#pv .who{font:700 18px var(--disp);letter-spacing:3px;color:#FB923C;margin-bottom:12px}
+#pv .txt{font-size:30px;line-height:1.5;overflow:auto}
+#pv .nx{background:#172232;border-radius:16px;padding:22px}
+#pv .nx small{font:600 13px var(--disp);letter-spacing:3px;color:#8A9BB0}
+#pv .nx div{font:700 34px var(--disp);margin-top:8px}
+#pv .keys{grid-column:1/-1;color:#7E8FA4;font-size:17px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="head"><div class="logo"><i>P</i><span>Smart<b>Cool</b> Parking</span></div><div id="tabs"></div><div id="pg">02/09</div></div>
+
+<!-- 1 · COUVERTURE -->
+<section class="slide" id="s1" data-tab="">
+  <div class="left">
+    <div class="tag a"><i></i>PFM Internet des Objets · FSS Semlalia</div>
+    <h1 class="a d1">SmartCool <em>Parking.</em></h1>
+    <div class="sub a d2">Le parking qui <b>compte ses places</b> et ne ventile <b>que si nécessaire</b>.</div>
+    <div class="team a d3">
+      <div>Rida ORHOU<small>CHEF DE PROJET · APPLICATION</small></div>
+      <div>Mohamed Adam EZERRAH<small>PERCEPTION · MAQUETTE</small></div>
+      <div>Abdelmajid OUAMI<small>RÉSEAU · SÉCURITÉ</small></div>
+      <div>Marouane YAHIA<small>TRAITEMENT · BASE DE DONNÉES</small></div>
+    </div>
+    <div class="meta a d4">Groupe 30 · Licence SI, 3ème année · Décembre 2026<br>Encadrants : Pr. GRIF Abdelali, Pr. SATIF Amal, Pr. ABOUHILAL Abdelmoula</div>
+  </div>
+  <div class="right"><svg class="iso" id="iso1" viewBox="0 0 1000 1000"></svg></div>
+  <div class="live a d5"><i></i>Plan animé · règles R1 à R3</div>
+  <aside class="notes" data-who="RIDA · 15 s">Bonjour. Nous sommes le groupe 30 et nous vous présentons SmartCool Parking : un parking intelligent qui détecte les places libres et ne ventile que lorsque c’est nécessaire. Je présente le besoin, puis chaque membre présente la partie qu’il a réalisée.</aside>
+</section>
+
+<!-- 2 · BESOIN -->
+<section class="slide" id="s2" data-tab="Besoin">
+  <div class="kick a">01 · Le besoin</div>
+  <h2 class="a d1">Un parking couvert chauffe, et sa ventilation tourne <em>pour rien.</em></h2>
+  <div class="cols3">
+    <div class="col a d2"><div class="n">i.</div><h3><svg viewBox="0 0 24 24" fill="none" stroke="#E2601B" stroke-width="2" stroke-linecap="round"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>Chaleur</h3><p><b>Moteurs et éclairage.</b> La chaleur s’accumule, abîme l’électronique proche (bornes de recharge, armoires techniques) et gêne les usagers.</p></div>
+    <div class="col a d3"><div class="n">ii.</div><h3><svg viewBox="0 0 24 24" fill="none" stroke="#E2601B" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Énergie</h3><p><b>Ventilation à plein régime.</b> Elle fonctionne souvent en continu, même quand le parking est presque vide.</p></div>
+    <div class="col a d4"><div class="n c">iii.</div><h3><svg viewBox="0 0 24 24" fill="none" stroke="#0F7C8C" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Temps</h3><p><b>Trouver une place.</b> Sans information sur les places libres, le conducteur tourne et perd du temps.</p></div>
+  </div>
+  <div class="goal2 a d5"><div class="lab">OBJECTIF</div><p>Détecter les places <b>en temps réel</b>, piloter la barrière, et ventiler <em>uniquement</em> la zone où il y a des véhicules <b>et</b> une hausse de température.</p></div>
+  <div class="bignum">02</div>
+  <aside class="notes" data-who="RIDA · 35 s">Dans un parking couvert, les moteurs et l’éclairage produisent de la chaleur. Elle abîme l’électronique comme les bornes de recharge, et gêne les usagers. En même temps, la ventilation tourne souvent à fond, même quand le parking est vide : c’est de l’énergie perdue. Et chercher une place fait perdre du temps. Notre objectif : un système IoT qui détecte les places, gère la barrière, et ne ventile que là où il y a des voitures et de la chaleur.</aside>
+</section>
+
+<!-- 3 · SOLUTION -->
+<section class="slide" id="s3" data-tab="Solution">
+  <div class="kick a">02 · La solution</div>
+  <h2 class="a d1">Le système <em class="c">en action.</em></h2>
+  <div class="demo">
+    <div class="monitor a d2"><div class="scr"><iframe class="live" data-src="parking-3d.html?embed=1&from=12&to=71&speed=2" tabindex="-1" title="Démonstration 3D du fonctionnement"></iframe></div><div class="cap"><span><i></i>SIMULATION 3D · TEMPS RÉEL</span><span>parking-3d · WebGL</span></div></div>
+    <div class="tl a d3">
+      <div class="st" data-a="12" data-b="20.4"><span class="k">01</span><div><b>Voiture à l’entrée</b><small>IR · place libre → barrière ouverte · R1</small></div><div class="bar"><i></i></div></div>
+      <div class="st" data-a="20.4" data-b="27"><span class="k">02</span><div><b>Place détectée</b><small>HC-SR04 · LED rouge · message MQTT</small></div><div class="bar"><i></i></div></div>
+      <div class="st" data-a="27" data-b="47.5"><span class="k">03</span><div><b>Parking complet</b><small>Alerte · barrière fermée · R2</small></div><div class="bar"><i></i></div></div>
+      <div class="st h" data-a="47.5" data-b="58"><span class="k">04</span><div><b>T &gt; 28 °C, parking occupé</b><small>DHT22 → ventilation ON · R3</small></div><div class="bar"><i></i></div></div>
+      <div class="st" data-a="58" data-b="66"><span class="k">05</span><div><b>T &lt; 26 °C</b><small>Ventilation OFF · hystérésis R5 / R6</small></div><div class="bar"><i></i></div></div>
+      <div class="st" data-a="66" data-b="72.5"><span class="k">06</span><div><b>Supervision</b><small>MQTT TLS · Node-RED · MySQL</small></div><div class="bar"><i></i></div></div>
+    </div>
+  </div>
+  <div class="bignum">03</div>
+  <aside class="notes" data-who="RIDA · 30 s">Voici le système en action, en 3D. Une voiture arrive : le capteur infrarouge la détecte, il reste des places, donc la barrière s’ouvre, c’est R1. Elle se gare : le capteur ultrason la voit, la LED passe au rouge et l’état part en MQTT. À la troisième voiture le parking est complet, la suivante est refusée, c’est R2. Puis la température monte : au-dessus de 28 degrés avec le parking occupé, le ventilateur démarre, R3, et il s’arrête sous 26 degrés. Abdelmajid va présenter l’architecture.</aside>
+</section>
+
+<!-- 4 · ARCHITECTURE -->
+<section class="slide" id="s4" data-tab="Conception">
+  <div class="kick a">03 · Conception</div>
+  <h2 class="a d1">Une architecture en <em class="c">quatre couches.</em></h2>
+  <div class="arch">
+    <svg class="lines a d2" viewBox="0 0 1920 640">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E2601B"/></marker></defs>
+      <line x1="160" y1="70" x2="1720" y2="70" stroke="#13202F" stroke-width="4"/>
+      <path id="ln1" d="M160 70 H1720" fill="none"/>
+      <path id="rt" d="M1720 70 C1820 70 1820 545 1720 545 H180 C30 545 30 70 126 70" fill="none" stroke="#E2601B" stroke-width="3" stroke-dasharray="12 10" marker-end="url(#ah)" opacity=".9"/>
+      <g fill="#F3EFE6" stroke="#13202F" stroke-width="4">
+        <circle cx="160" cy="70" r="34"/><circle cx="590" cy="70" r="34"/><circle cx="1020" cy="70" r="34"/><circle cx="1450" cy="70" r="34" stroke="#E2601B"/>
+      </g>
+      <g font-family="Georgia,serif" font-style="italic" font-size="34" text-anchor="middle" fill="#13202F"><text x="160" y="82">1</text><text x="590" y="82">2</text><text x="1020" y="82">3</text><text x="1450" y="82" fill="#E2601B">4</text></g>
+      <g fill="#0F7C8C">
+        <circle r="9"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;0.82" keyTimes="0;1" calcMode="linear"><mpath href="#ln1"/></animateMotion></circle>
+        <circle r="9"><animateMotion dur="3.2s" begin="1.07s" repeatCount="indefinite" keyPoints="0;0.82" keyTimes="0;1" calcMode="linear"><mpath href="#ln1"/></animateMotion></circle>
+        <circle r="9"><animateMotion dur="3.2s" begin="2.13s" repeatCount="indefinite" keyPoints="0;0.82" keyTimes="0;1" calcMode="linear"><mpath href="#ln1"/></animateMotion></circle>
+      </g>
+      <circle r="9" fill="#E2601B"><animateMotion dur="5.5s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle>
+    </svg>
+    <div class="cols">
+      <div class="c a d3"><div class="layer">Perception</div><h3>Capteurs et actionneurs</h3><ul><li>3 × HC-SR04 (places)</li><li>Capteur IR (entrée)</li><li>DHT22 (zone 1)</li><li>6 LED · servo SG90</li><li>Relais + ventilateur</li></ul></div>
+      <div class="c a d4"><div class="layer">Réseau</div><h3>ESP32 et MQTT</h3><ul><li>Wi-Fi, messages JSON</li><li>Broker Mosquitto</li><li>Mot de passe</li><li>TLS, port 8883</li><li>QoS + messages retenus</li></ul></div>
+      <div class="c a d5"><div class="layer">Traitement</div><h3>Node-RED et MySQL</h3><ul><li>Places libres, taux</li><li>Règles R1 à R6</li><li>Prévision (+30 min)</li><li>Historique MySQL</li></ul></div>
+      <div class="c app a d6"><div class="layer">Application</div><h3>Tableau de bord</h3><ul><li>Temps réel, jauges</li><li>Courbe de température</li><li>Alerte « COMPLET »</li><li>Commandes manuelles</li><li>Accès par login</li></ul></div>
+    </div>
+    <div class="ret a d7"><b>Commandes en retour</b> : ouvrir la barrière, allumer / éteindre la ventilation (MQTT)</div>
+  </div>
+  <div class="topics a d8"><span class="ticket">parking/placeN/etat</span><span class="ticket">parking/zone1/temperature</span><span class="ticket">parking/entree/detection</span><span class="ticket h">parking/barriere/commande</span><span class="ticket h">parking/zone1/ventilation</span></div>
+  <div class="bignum">04</div>
+  <aside class="notes" data-who="ABDELMAJID · 40 s">Le système suit une architecture en quatre couches. La perception : les capteurs et les actionneurs. L’ESP32 lit les capteurs et publie les mesures en MQTT, un protocole léger adapté au temps réel. Le broker Mosquitto reçoit les messages, avec mot de passe et chiffrement TLS. Node-RED calcule les places libres, applique les règles et enregistre l’historique dans MySQL. Le tableau de bord affiche tout, et les commandes repartent vers l’ESP32 par MQTT : c’est la ligne orange.</aside>
+</section>
+
+<!-- 5 · RÈGLES -->
+<section class="slide" id="s5" data-tab="Traitement">
+  <div class="kick a">04 · Traitement dans Node-RED</div>
+  <h2 class="a d1">Des règles avec <em>hystérésis</em> : pas de marche / arrêt en boucle.</h2>
+  <div class="rules5">
+    <div class="chart a d2">
+      <svg viewBox="0 0 1060 540" aria-label="Courbe de température et état du ventilateur">
+        <g font-family="Segoe UI,sans-serif" font-size="18" fill="#7B8796">
+          <rect x="80" y="30" width="930" height="80" fill="#C2362E" fill-opacity=".08"/>
+          <rect x="80" y="273" width="930" height="47" fill="#E2601B" fill-opacity=".10"/>
+          <line x1="80" y1="110" x2="1010" y2="110" stroke="#C2362E" stroke-width="2" stroke-dasharray="8 8"/>
+          <line x1="80" y1="273" x2="1010" y2="273" stroke="#E2601B" stroke-width="2" stroke-dasharray="8 8"/>
+          <line x1="80" y1="320" x2="1010" y2="320" stroke="#0F7C8C" stroke-width="2" stroke-dasharray="8 8"/>
+          <text x="70" y="116" text-anchor="end" fill="#C2362E">35 °C</text>
+          <text x="70" y="279" text-anchor="end" fill="#E2601B">28 °C</text>
+          <text x="70" y="326" text-anchor="end" fill="#0F7C8C">26 °C</text>
+          <text x="1000" y="80" text-anchor="end" fill="#C2362E">R4 · alerte critique</text>
+          <text x="560" y="302" text-anchor="middle" fill="#B5490F">R6 · zone d’hystérésis : rien ne change</text>
+          <line x1="80" y1="460" x2="1010" y2="460" stroke="#13202F" stroke-width="2"/>
+          <text x="1010" y="490" text-anchor="end">temps →</text>
+        </g>
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F7C8C"/><stop offset=".42" stop-color="#E2601B"/><stop offset=".8" stop-color="#E2601B"/><stop offset="1" stop-color="#0F7C8C"/></linearGradient></defs>
+        <path class="draw" pathLength="1" d="M80 366.7 L156 343.3 L232 308.3 L308 282.7 L384 254.7 L460 222 L536 194 L612 212.7 L688 250 L764 287.3 L840 306 L916 329.3 L992 348" fill="none" stroke="url(#tg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="a d6">
+          <circle cx="333" cy="273" r="11" fill="#FBF9F4" stroke="#E2601B" stroke-width="4"/>
+          <circle cx="886" cy="320" r="11" fill="#FBF9F4" stroke="#0F7C8C" stroke-width="4"/>
+          <text x="250" y="240" fill="#E2601B" font-family="Georgia,serif" font-style="italic" font-size="28">R3 · ON</text>
+          <text x="850" y="370" fill="#0F7C8C" font-family="Georgia,serif" font-style="italic" font-size="28">R5 · OFF</text>
+        </g>
+        <g font-family="Bahnschrift,Segoe UI,sans-serif" font-size="20">
+          <text x="80" y="421" fill="#34465A">Ventilateur</text>
+          <rect x="200" y="400" width="810" height="30" rx="8" fill="#EAE4D7"/>
+          <rect class="a d7" x="333" y="400" width="553" height="30" rx="8" fill="#E2601B"/>
+          <text class="a d7" x="610" y="421" text-anchor="middle" fill="#fff" font-weight="700">ON (si occupation ≥ 60 %)</text>
+          <text x="266" y="421" text-anchor="middle" fill="#7B8796">OFF</text><text x="948" y="421" text-anchor="middle" fill="#7B8796">OFF</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="rtab">
+        <div class="rr a d3"><span class="id">R1</span><div><b>Voiture à l’entrée + place libre</b><span>La barrière s’ouvre, puis se referme.</span></div></div>
+        <div class="rr r a d4"><span class="id">R2</span><div><b>Parking complet</b><span>Barrière fermée, alerte « COMPLET ».</span></div></div>
+        <div class="rr h a d5"><span class="id">R3</span><div><b>T &gt; 28 °C et occupation ≥ 60 %</b><span>Ventilateur allumé.</span></div></div>
+        <div class="rr r a d6"><span class="id">R4</span><div><b>T ≥ 35 °C</b><span>Ventilateur allumé + alerte critique.</span></div></div>
+        <div class="rr a d7"><span class="id">R5·R6</span><div><b>T &lt; 26 °C → OFF · 26 à 28 °C → inchangé</b><span>Le mode manuel passe avant les règles.</span></div></div>
+      </div>
+      <div class="bonus a d8"><i>BONUS</i>Prévision de la température à +30 min (régression linéaire sur MySQL)</div>
+    </div>
+  </div>
+  <div class="bignum">05</div>
+  <aside class="notes" data-who="MAROUANE · 40 s">Node-RED applique six règles. R1 : une voiture arrive et il reste une place, la barrière s’ouvre. R2 : parking complet, elle reste fermée avec une alerte. Pour la température, regardez la courbe : au-dessus de 28 degrés, avec au moins 60 % d’occupation, le ventilateur s’allume, c’est R3. Il reste allumé entre 26 et 28 degrés, c’est la zone d’hystérésis R6, et il s’éteint seulement sous 26 degrés, R5. Ainsi il ne s’allume pas et ne s’éteint pas sans arrêt. À 35 degrés, alerte critique, R4. Tout est enregistré dans MySQL, et en bonus nous prévoyons la température à 30 minutes par régression linéaire.</aside>
+</section>
+
+<!-- 6 · MAQUETTE -->
+<section class="slide" id="s6" data-tab="Réalisation">
+  <div class="kick a">05 · Réalisation · Perception</div>
+  <h2 class="a d1">De la maquette au <em class="c">câblage.</em></h2>
+  <div class="mq">
+    <div class="a d2">
+      <div class="plate"><img src="img/maquette-3d.png" alt="Vue 3D de la maquette avec ses composants"><div class="fc"><span>Fig. · Maquette, vue 3D</span><span>3 places · entrée · zone 1</span></div></div>
+      <div class="warn">
+        <div><b>Diviseur sur ECHO</b>HC-SR04 en 5 V, ESP32 en 3,3 V : 1 kΩ / 2 kΩ.</div>
+        <div><b>Capteurs en 3,3 V</b>DHT22 et IR alimentés par l’ESP32.</div>
+        <div><b>470 µF sur le servo</b>Pas de redémarrage de l’ESP32.</div>
+      </div>
+    </div>
+    <div class="pins a d3">
+      <div class="gh">Entrées · capteurs</div>
+      <div class="pr"><div><b>3 × HC-SR04</b><small>Une place chacun, &lt; 15 cm → occupée</small></div><span class="g">D5·D18·D19 / D34·D35·D32</span><span class="v v5">5 V</span></div>
+      <div class="pr"><div><b>DHT22</b><small>Température + humidité, zone 1</small></div><span class="g">D4</span><span class="v v3">3,3 V</span></div>
+      <div class="pr"><div><b>Capteur IR FC-51</b><small>Voiture à l’entrée</small></div><span class="g">GPIO 36</span><span class="v v3">3,3 V</span></div>
+      <div class="gh o">Sorties · actionneurs</div>
+      <div class="pr"><div><b>6 LED + 220 Ω</b><small>Rouge / verte par place</small></div><span class="g">D13·D14·D27 / D26·D25·D33</span><span class="v v3">3,3 V</span></div>
+      <div class="pr"><div><b>Servo SG90</b><small>Barrière d’entrée</small></div><span class="g">D23</span><span class="v v5">5 V</span></div>
+      <div class="pr"><div><b>Relais + ventilateur</b><small>Ventilation de la zone 1</small></div><span class="g">D16</span><span class="v v5">5 V</span></div>
+    </div>
+  </div>
+  <div class="bignum">06</div>
+  <aside class="notes" data-who="MOHAMED ADAM · 40 s">Voici la maquette : trois places avec chacune un capteur ultrason et deux LED, une entrée avec un capteur infrarouge et la barrière, et un ventilateur commandé par un relais. À droite, le câblage, broche par broche. Point important : les capteurs ultrason fonctionnent en 5 volts mais l’ESP32 accepte seulement 3,3 volts, donc nous avons mis un diviseur de tension sur chaque sortie ECHO. Le capteur infrarouge et le DHT22 sont en 3,3 volts, et un condensateur stabilise l’alimentation du servo.</aside>
+</section>
+
+<!-- 7 · TABLEAU DE BORD -->
+<section class="slide" id="s7" data-tab="Application">
+  <div class="kick a">06 · Réalisation · Application</div>
+  <h2 class="a d1">Le tableau de bord, <em class="c">en temps réel.</em></h2>
+  <div class="dash">
+    <div class="shotf a1 a d2"><span class="lab">A · EN SERVICE</span><img src="img/dash-libre.png" alt="Tableau de bord : une place libre, barrière ouverte"></div>
+    <div class="shotf a2 a d4"><span class="lab">B · COMPLET</span><img src="img/dash-complet.png" alt="Tableau de bord : parking complet, ventilation allumée"></div>
+    <div class="feat a d3">
+      <div><i>a</i>Places libres et taux de remplissage</div>
+      <div><i>b</i>État de la barrière</div>
+      <div><i>c</i>Température, humidité, prévision</div>
+      <div class="h"><i>d</i>Alerte « COMPLET » (R2)</div>
+      <div><i>e</i>Mode manuel et commandes</div>
+      <div><i>f</i>Historique MySQL · login</div>
+    </div>
+  </div>
+  <div class="bignum">07</div>
+  <aside class="notes" data-who="RIDA · 40 s">Voici notre tableau de bord de supervision, développé dans Node-RED Dashboard avec un composant Vue sur mesure, et protégé par un login. En haut, les indicateurs en temps réel : places libres, taux de remplissage, température avec la prévision à 30 minutes, ventilateur et barrière. Au centre, le plan du parking et la courbe de température avec les seuils de 26 et 28 degrés. En bas, les commandes du mode manuel et l’historique enregistré dans MySQL. Capture A : le parking est en service ; capture B : il est complet, l’alerte s’affiche, et comme il fait plus de 28 degrés, la ventilation est allumée. [Démo en direct si le montage marche.]</aside>
+</section>
+
+<!-- 8 · SÉCURITÉ ET TESTS -->
+<section class="slide" id="s8" data-tab="Sécurité">
+  <div class="kick a">07 · Sécurité et tests</div>
+  <h2 class="a d1">Protégé à trois niveaux, <em class="c">testé automatiquement.</em></h2>
+  <div class="sec8">
+    <div class="lay">
+      <div class="lr a d2"><span class="n">1</span><div><h3>Broker authentifié</h3><p>Chaque client MQTT a un utilisateur et un mot de passe.</p><span class="term bad">Connection refused: Not authorized</span></div></div>
+      <div class="lr a d3"><span class="n">2</span><div><h3>Chiffrement TLS</h3><p>Port 8883, certificat signé par notre propre autorité (CA).</p><span class="term">listener 8883 · cafile ca.crt</span></div></div>
+      <div class="lr a d4"><span class="n">3</span><div><h3>Tableau de bord protégé</h3><p>Connexion obligatoire, mot de passe haché (bcrypt).</p><span class="term">HTTP 401 sans identifiants</span></div></div>
+    </div>
+    <div class="ring a d5">
+      <svg viewBox="0 0 330 330"><circle cx="165" cy="165" r="140" fill="none" stroke="#EAE4D7" stroke-width="18"/><circle id="arc" cx="165" cy="165" r="140" fill="none" stroke="#2E8B57" stroke-width="18" stroke-linecap="round" stroke-dasharray="879.6" stroke-dashoffset="879.6" transform="rotate(-90 165 165)"/></svg>
+      <div class="val"><span id="cnt">0</span><small> / 15</small></div>
+      <h3>Tests automatiques réussis</h3>
+      <p>Règles R1 à R6 et prévision vérifiées par script, puis tests avec MQTT Explorer et sur le matériel.</p>
+    </div>
+  </div>
+  <div class="bignum">08</div>
+  <aside class="notes" data-who="ABDELMAJID · 35 s">La sécurité a trois niveaux. Le broker refuse tout client sans mot de passe : un mauvais mot de passe donne « Not authorized ». Les échanges sont chiffrés en TLS sur le port 8883, avec un certificat créé par notre propre autorité. Et le tableau de bord demande un login, avec un mot de passe haché. Pour les tests, un script vérifie automatiquement les six règles et la prévision : 15 tests sur 15 réussis. Nous avons aussi testé avec MQTT Explorer, puis sur le matériel.</aside>
+</section>
+
+<!-- 9 · FIN -->
+<section class="slide" id="s9" data-tab="">
+  <div class="l">
+    <div class="kick a">SmartCool Parking · Groupe 30</div>
+    <div class="t a d1">Merci. <em>Vos questions ?</em></div>
+    <div class="repo a d2"><svg viewBox="0 0 24 24" fill="#13202F"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>github.com/rida-orhou/smartcool-parking</div>
+  </div>
+  <div class="r"><svg class="iso" id="iso9" viewBox="0 0 1000 1000"></svg></div>
+  <aside class="notes" data-who="RIDA · 15 s">Pour conclure : SmartCool Parking est une chaîne IoT complète, des capteurs jusqu’au tableau de bord, avec des règles testées, une sécurité à trois niveaux et une prévision de la température. Merci de votre attention, nous sommes prêts pour vos questions.</aside>
+</section>
+
+<div id="wipe"></div>
+<div id="prog"></div>
+<div id="notes"></div>
+<div id="hud">5:00</div>
+<div id="help">← → naviguer · F plein écran · N notes · T chrono · P vue présentateur</div>
+</div>
+
+<div id="pv">
+  <div class="top">
+    <div class="box"><small>TEMPS RESTANT</small><b id="pvT">5:00</b></div>
+    <div class="box"><small>DIAPOSITIVE</small><b id="pvN">1 / 9</b></div>
+    <div class="box" style="margin-left:auto"><small>HEURE</small><b id="pvH">--:--</b></div>
+  </div>
+  <div><div class="who" id="pvW"></div><div class="txt" id="pvX"></div></div>
+  <div class="nx"><small>SUIVANTE</small><div id="pvS"></div></div>
+  <div class="keys">← → changer de diapositive (aussi sur l’écran principal) · T démarrer / pause · R remise à zéro</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search);
+const PRESENTER = Q.has('presenter'), SHOT = Q.has('shot');
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const slides = [...document.querySelectorAll('.slide')];
+const titleOf = s => { const h = s.querySelector('h1,h2,.t'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; };
+const notesOf = s => { const n = s.querySelector('aside.notes'); return n ? { who: n.dataset.who, txt: n.textContent } : { who: '', txt: '' }; };
+
+/* ---------- chrono partagé ---------- */
+const timer = (() => {
+  let left = 300, id = null; const subs = [];
+  const fmt = () => { const a = Math.abs(left); return (left < 0 ? '-' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); };
+  const cls = () => id ? (left < 0 ? 'over' : left <= 60 ? 'low' : 'run') : '';
+  const emit = () => subs.forEach(f => f(fmt(), cls()));
+  return { on(f) { subs.push(f); emit(); }, toggle() { if (id) { clearInterval(id); id = null; } else id = setInterval(() => { left--; emit(); }, 1000); emit(); },
+           reset() { clearInterval(id); id = null; left = 300; emit(); } };
+})();
+
+/* ---------- vue présentateur ---------- */
+if (PRESENTER) {
+  document.body.classList.add('presenter');
+  const send = c => window.opener && window.opener.postMessage({ sc2: 'cmd', c }, '*');
+  timer.on((t, c) => { $('pvT').textContent = t; $('pvT').className = c; });
+  setInterval(() => { const d = new Date(); $('pvH').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, 1000);
+  const render = i => {
+    const n = notesOf(slides[i]);
+    $('pvN').textContent = (i + 1) + ' / ' + slides.length; $('pvW').textContent = n.who; $('pvX').textContent = n.txt;
+    $('pvS').textContent = i + 1 < slides.length ? titleOf(slides[i + 1]) : 'Fin de la présentation';
+  };
+  addEventListener('message', e => { if (e.data && e.data.sc2 === 'state') render(e.data.i); });
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); send('next'); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); send('prev'); }
+    else if (e.key === 't' || e.key === 'T') timer.toggle();
+    else if (e.key === 'r' || e.key === 'R') timer.reset();
+  });
+  render(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  send('hello');
+  return;
+}
+
+/* ---------- mise à l'échelle ---------- */
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
+addEventListener('resize', fit); fit();
+if (SHOT) document.body.classList.add('shot');
+
+/* ---------- onglets ---------- */
+const tabNames = [...new Set(slides.map(s => s.dataset.tab).filter(Boolean))];
+$('tabs').innerHTML = tabNames.map(t => '<span>' + t + '</span>').join('');
+const tabEls = [...$('tabs').children];
+
+/* ---------- plan isométrique animé ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const C = Math.cos(Math.PI / 6), S = 0.5;
+function makeIso(svg) {
+  const U = 50, OX = 420, OY = 270;
+  const P = (x, y, z = 0) => [OX + (x - y) * U * C, OY + (x + y) * U * S - z * U];
+  const pts = a => a.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' ');
+  const path = (a, cls, close) => el('path', { d: 'M' + a.map(p => P(...p).map(v => v.toFixed(1)).join(' ')).join(' L') + (close ? 'Z' : ''), class: cls, pathLength: 1 }, svg);
+  const box = (x, y, z, w, d, h, fills, g) => {
+    const grp = el('g', {}, g || svg);
+    el('polygon', { points: pts([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]), fill: fills[2], class: 'ln' }, grp);
+    el('polygon', { points: pts([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]), fill: fills[1], class: 'ln' }, grp);
+    el('polygon', { points: pts([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]), fill: fills[0], class: 'ln' }, grp);
+    return grp;
+  };
+  svg.innerHTML = '';
+  // dalle, murs, places
+  el('polygon', { points: pts([[0, 0, 0], [12, 0, 0], [12, 8, 0], [0, 8, 0]]), fill: 'rgba(251,249,244,.85)' }, svg);
+  path([[0, 8, 0], [0, 0, 0], [12, 0, 0]], 'ln draw');
+  path([[0, 0, 0], [0, 0, 1.8], [12, 0, 1.8], [12, 0, 0]], 'ln draw');
+  path([[0, 0, 1.8], [0, 8, 1.8], [0, 8, 0]], 'ln draw');
+  path([[0, 8, 0], [12, 8, 0], [12, 4.4, 0]], 'ln draw');
+  path([[12, 0, 0], [12, 3.0, 0]], 'ln draw');
+  el('polygon', { points: pts([[0, 0, 0], [0, 0, 1.8], [12, 0, 1.8], [12, 0, 0]]), fill: 'rgba(234,228,215,.55)' }, svg);
+  el('polygon', { points: pts([[0, 0, 0], [0, 0, 1.8], [0, 8, 1.8], [0, 8, 0]]), fill: 'rgba(234,228,215,.35)' }, svg);
+  [1.5, 4.5, 7.5, 10.5].forEach(x => path([[x, 0, 0], [x, 3.6, 0]], 'ln thin draw'));
+  path([[0.6, 5.6, 0], [11.4, 5.6, 0]], 'ln thin dash');
+  ['P1', 'P2', 'P3'].forEach((t, i) => { const [X, Y] = P(3 + i * 3, 3.1, 0); el('text', { x: X, y: Y, class: 'lbl', 'text-anchor': 'middle', transform: `rotate(26.6 ${X} ${Y})` }, svg).textContent = t; });
+  // flèche d'entrée
+  path([[13.6, 3.7, 0], [12.4, 3.7, 0]], 'ln thin');
+  path([[12.8, 3.4, 0], [12.4, 3.7, 0], [12.8, 4.0, 0]], 'ln thin');
+  // capteurs ultrason + LED sur le mur du fond
+  const leds = [];
+  [3, 6, 9].forEach(x => {
+    box(x - 0.5, 0, 1.0, 1.0, 0.18, 0.35, ['#9FB3C8', '#5E7FA8', '#3E5F86']);
+    const [X, Y] = P(x + 0.95, 0.1, 1.45); leds.push(el('circle', { cx: X, cy: Y, r: 8, fill: '#2E8B57', class: 'led', stroke: '#13202F', 'stroke-width': 1.5 }, svg));
+  });
+  // DHT22
+  box(0.7, 0, 0.9, 0.45, 0.12, 0.6, ['#F3EFE6', '#E4DED0', '#D6CEBD']);
+  const [tx, ty] = P(0.9, 0, 1.75); const temp = el('text', { x: tx - 24, y: ty - 18, class: 'lblv' }, svg); temp.textContent = '24 °C';
+  // ventilateur sur le mur gauche (plan y-z), pales qui tournent
+  const fanG = el('g', { transform: `matrix(${-C} ${S} 0 -1 ${P(0, 0, 0)[0]} ${P(0, 0, 0)[1]})` }, svg);
+  const fx = 6.6 * U, fz = 0.95 * U;
+  el('circle', { cx: fx, cy: fz, r: 0.62 * U, fill: '#FBF9F4', stroke: '#13202F', 'stroke-width': 2.5 }, fanG);
+  const blades = el('g', { class: 'blades' }, fanG);
+  for (let k = 0; k < 4; k++) el('path', { d: `M${fx} ${fz} q ${0.12 * U} ${-0.3 * U} 0 ${-0.52 * U} q ${-0.2 * U} ${0.18 * U} 0 ${0.52 * U}`, fill: '#0F7C8C', transform: `rotate(${k * 90} ${fx} ${fz})` }, blades);
+  el('circle', { cx: fx, cy: fz, r: 5, fill: '#13202F' }, fanG);
+  const airs = [];
+  [[5.6, 1.0], [6.6, 1.4], [7.6, 1.0]].forEach(([yy, zz]) => airs.push(path([[0.2, yy, zz], [3.2, yy, zz * 0.7]], 'air')));
+  // barrière : poteau + bras qui pivote dans le plan y-z
+  box(11.6, 4.5, 0, 0.4, 0.4, 0.9, ['#FBF9F4', '#E4DED0', '#D6CEBD']);
+  const piv = P(11.8, 4.5, 0.75);
+  const armG = el('g', { transform: `matrix(${-C} ${S} 0 -1 ${piv[0]} ${piv[1]})` }, svg);
+  const arm = el('g', { class: 'arm' }, armG);
+  el('line', { x1: 0, y1: 0, x2: -3.0 * U, y2: 0, stroke: '#13202F', 'stroke-width': 12, 'stroke-linecap': 'round' }, arm);
+  el('line', { x1: -4, y1: 0, x2: -3.0 * U + 4, y2: 0, stroke: '#fff', 'stroke-width': 7 }, arm);
+  el('line', { x1: -10, y1: 0, x2: -3.0 * U + 4, y2: 0, stroke: '#C2362E', 'stroke-width': 7, 'stroke-dasharray': '14 14' }, arm);
+  // voitures
+  const carCols = [['#BFE3E6', '#7CC2C9', '#4E9AA3'], ['#F8D4BF', '#EFA27A', '#D97E50'], ['#DDE3EA', '#A9B6C4', '#7E8FA2']];
+  const cars = [3, 6, 9].map((x, i) => {
+    const g = el('g', { class: 'car off' }, svg);
+    box(x - 0.85, 0.5, 0.15, 1.7, 2.8, 0.5, carCols[i], g);
+    box(x - 0.7, 1.15, 0.65, 1.4, 1.45, 0.42, ['#13202F', carCols[i][1], carCols[i][2]], g);
+    return g;
+  });
+  // étiquettes techniques
+  const callout = (from, dx, dy, txt) => { const [X, Y] = P(...from); el('path', { d: `M${X} ${Y} l${dx} ${dy} h${dx > 0 ? 24 : -24}`, class: 'ln thin', fill: 'none' }, svg);
+    el('text', { x: X + dx + (dx > 0 ? 32 : -32), y: Y + dy + 6, class: 'lbl', 'text-anchor': dx > 0 ? 'start' : 'end' }, svg).textContent = txt; };
+  callout([6, 0, 1.35], 40, -110, 'HC-SR04 + LED');
+  callout([0.9, 0, 1.4], -30, -120, 'DHT22');
+  callout([0, 6.6, 1.6], -40, -50, 'Ventilateur');
+  callout([12, 4.9, 0.5], 70, 70, 'Barrière SG90');
+  // tampon COMPLET
+  const [sx, sy] = P(6, 5.9, 0);
+  const stamp = el('g', { opacity: 0, transform: `rotate(-8 ${sx} ${sy})` }, svg);
+  el('rect', { x: sx - 190, y: sy - 52, width: 380, height: 92, rx: 10, class: 'stampbox' }, stamp);
+  el('text', { x: sx, y: sy + 18, 'text-anchor': 'middle', class: 'stamp' }, stamp).textContent = 'COMPLET';
+  // message MQTT
+  const msg = el('text', { x: 520, y: 120, class: 'msg', fill: '#0F7C8C', opacity: 0 }, svg);
+
+  // scénario en boucle
+  let timers = [], run = false;
+  const at = (ms, f) => timers.push(setTimeout(f, ms));
+  const setArm = up => arm.style.transform = up ? 'rotate(-80deg)' : 'rotate(0deg)';
+  const setTemp = v => { temp.textContent = v.toFixed(0) + ' °C'; temp.setAttribute('fill', v > 28 ? '#E2601B' : '#13202F'); };
+  const fan = on => { blades.classList.toggle('on', on); airs.forEach(a => a.classList.toggle('on', on)); };
+  function reset() { cars.forEach(c => c.classList.add('off')); leds.forEach(l => l.setAttribute('fill', '#2E8B57')); setArm(false); fan(false); setTemp(24); stamp.setAttribute('opacity', 0); msg.setAttribute('opacity', 0); }
+  function cycle() {
+    reset(); let t = 2400;
+    [0, 1, 2].forEach(i => {
+      at(t, () => setArm(true));
+      at(t + 500, () => cars[i].classList.remove('off'));
+      at(t + 1300, () => { leds[i].setAttribute('fill', '#C2362E'); setArm(false); msg.textContent = 'parking/place' + (i + 1) + '/etat → occupee'; msg.setAttribute('opacity', 1); });
+      t += 2100;
+    });
+    at(t, () => { stamp.setAttribute('opacity', 1); msg.textContent = 'R2 · barrière fermée'; });
+    let v = 24; for (let k = 1; k <= 6; k++) at(t + 600 + k * 450, () => { v += 1; setTemp(v); if (v > 28) { fan(true); msg.textContent = 'parking/zone1/ventilation → on'; } });
+    at(t + 7000, () => { if (run) cycle(); });
+  }
+  return {
+    start() { if (run) return; run = true; svg.querySelectorAll('.draw').forEach(p => { p.style.animation = 'none'; void p.getBBox(); p.style.animation = ''; }); cycle(); },
+    stop() { run = false; timers.forEach(clearTimeout); timers = []; reset(); },
+    still() { run = false; timers.forEach(clearTimeout); timers = []; cars[0].classList.remove('off'); cars[1].classList.remove('off'); leds[0].setAttribute('fill', '#C2362E'); leds[1].setAttribute('fill', '#C2362E'); setTemp(29); fan(true);
+      msg.textContent = 'parking/zone1/ventilation → on'; msg.setAttribute('opacity', 1); }
+  };
+}
+const isos = { s1: makeIso($('iso1')), s9: makeIso($('iso9')) };
+
+/* ---------- compteur 15/15 ---------- */
+let cu;
+function countUp() {
+  clearInterval(cu); const c = $('cnt'), arc = $('arc'); let v = 0; c.textContent = 0; arc.style.transition = 'none'; arc.style.strokeDashoffset = 879.6;
+  if (SHOT) { c.textContent = 15; arc.style.strokeDashoffset = 0; return; }
+  setTimeout(() => { arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)'; arc.style.strokeDashoffset = 0;
+    cu = setInterval(() => { v++; c.textContent = v; if (v >= 15) clearInterval(cu); }, 90); }, 800);
+}
+
+/* ---------- étapes de la démo 3D ---------- */
+const steps = [...document.querySelectorAll('.st')];
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.sc === 't') {
+    const t = d.t;
+    steps.forEach(x => { const a = +x.dataset.a, b = +x.dataset.b, on = t >= a && t < b;
+      x.classList.toggle('on', on); x.classList.toggle('done', t >= b);
+      x.querySelector('.bar i').style.width = (on ? (t - a) / (b - a) * 100 : t >= b ? 100 : 0) + '%'; });
+  } else if (d.sc2 === 'cmd') {
+    if (d.c === 'next') go(cur + 1); else if (d.c === 'prev') go(cur - 1); else sendState();
+  }
+});
+
+/* ---------- navigation ---------- */
+let cur = -1, busy = false, pres = null;
+const notes = $('notes'), hud = $('hud');
+timer.on((t, c) => { hud.textContent = t; hud.className = (hud.classList.contains('show') ? 'show ' : '') + c; });
+function sendState() { if (pres && !pres.closed) pres.postMessage({ sc2: 'state', i: cur }, '*'); }
+function show(i) {
+  if (cur >= 0) slides[cur].classList.remove('active');
+  const prev = slides[cur]; cur = i; const s = slides[cur];
+  void s.offsetWidth; s.classList.add('active');
+  $('head').classList.toggle('hide', !s.dataset.tab);
+  $('pg').textContent = String(cur + 1).padStart(2, '0') + '/' + String(slides.length).padStart(2, '0');
+  const ti = tabNames.indexOf(s.dataset.tab);
+  tabEls.forEach((t, k) => { t.classList.toggle('on', k === ti); t.classList.toggle('done', ti >= 0 && k < ti); });
+  $('prog').style.width = ((cur + 1) / slides.length * 100) + '%';
+  const n = notesOf(s); notes.innerHTML = '<div class="who">' + n.who + '</div>' + n.txt;
+  history.replaceState(null, '', '#' + (cur + 1));
+  document.querySelectorAll('iframe.live').forEach(f => { const on = s.contains(f); if (on && f.src !== new URL(f.dataset.src, location.href).href) f.src = f.dataset.src; if (!on) f.src = 'about:blank'; });
+  steps.forEach(x => { x.classList.remove('on', 'done'); x.querySelector('.bar i').style.width = 0; });
+  for (const k in isos) { if (k === s.id) SHOT ? isos[k].still() : isos[k].start(); else isos[k].stop(); }
+  if (s.id === 's8') countUp();
+  sendState();
+}
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === cur || busy) return;
+  if (SHOT) return show(i);
+  busy = true; const w = $('wipe');
+  w.className = 'in';
+  setTimeout(() => { show(i); w.className = 'out'; setTimeout(() => { w.className = ''; busy = false; }, 380); }, 330);
+}
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(slides.length - 1);
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+  else if (k === 't' || k === 'T') { hud.classList.add('show'); timer.toggle(); }
+  else if (k === 'r' || k === 'R') timer.reset();
+  else if (k === 'p' || k === 'P') { pres = window.open(location.pathname + '?presenter=1#' + (cur + 1), 'scpres', 'width=1280,height=760'); setTimeout(sendState, 800); }
+  else if (k === '?' || k === 'h' || k === 'H') $('help').classList.toggle('show');
+});
+addEventListener('click', e => { if (e.target.closest('#notes')) return; e.clientX > innerWidth / 3 ? go(cur + 1) : go(cur - 1); });
+addEventListener('hashchange', () => { const k = parseInt(location.hash.slice(1), 10); if (k >= 1 && k <= slides.length && k - 1 !== cur) show(k - 1); });
+let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2500); });
+if (!SHOT) { $('help').classList.add('show'); setTimeout(() => $('help').classList.remove('show'), 4500); }
+const h = parseInt(location.hash.slice(1), 10);
+show(h >= 1 && h <= slides.length ? h - 1 : 0);
+})();
+</script>
+</body>
+</html>
