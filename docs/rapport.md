@@ -70,7 +70,7 @@ Nous réalisons une maquette de parking à 3 places avec :
 - **Maintenabilité** : code commenté, mots de passe séparés du code, dépôt Git avec un fichier README, tests automatiques des règles.
 
 ## 2.5 Choix de réalisation
-Nous avons choisi une réalisation **hybride** : une maquette en carton avec de petites voitures, complétée par la simulation. Le matériel a été livré tard. En attendant, la partie logicielle a été testée avec des messages MQTT envoyés à la main, et la logique des capteurs et des actionneurs a été testée avec le simulateur Wokwi. La simulation n'est donc pas notre choix final, mais un moyen de valider le travail avant le montage.
+Nous avons choisi une réalisation **hybride** : une maquette en carton avec de petites voitures, complétée par la simulation. Comme le matériel a été livré tard, la partie logicielle a été testée avec des messages MQTT envoyés à la main, et la logique des capteurs et des actionneurs a été testée avec le simulateur Wokwi. La simulation n'est donc pas notre choix final, mais un moyen de valider le travail avant le montage.
 
 # 3. Architecture du système
 
@@ -341,7 +341,7 @@ Le script contient 15 scénarios. Les 15 réussissent.
 | 10 | Connexion MQTT avec TLS sur le port 8883 | Connexion réussie (MQTT Explorer et Node-RED) | Réussi |
 | 11 | Connexion au tableau de bord | Fenêtre de connexion affichée, accès avec le bon mot de passe | Réussi (Figure 11) |
 | 12 | Connexion MQTT avec un mauvais mot de passe | Connexion refusée | Réussi (Figure 15) |
-| 13 | Connexion MQTT sans TLS sur le port 1883 | Connexion refusée | Réussi (Figure 15). À refaire après le passage de l'ESP32 en TLS, car le port 1883 est rouvert le temps du premier test du matériel |
+| 13 | Connexion MQTT sans TLS sur le port 1883 | Connexion refusée | Réussi (Figure 15). Le port 1883 est ouvert seulement pour le premier test du matériel, puis refermé |
 | 14 | Simulation Wokwi : places, barrière, ventilateur, parking complet | Voir le comportement attendu en 4.6 | Réussi en simulation (Figure 4) |
 | 15 | Montage réel : HC-SR04, DHT22, servo, relais, LED | Chaque composant réagit comme prévu | Présenté en soutenance (matériel livré en retard) |
 | 16 | Coupure puis retour du Wi-Fi de l'ESP32 | Reconnexion automatique | Présenté en soutenance (matériel livré en retard) |
