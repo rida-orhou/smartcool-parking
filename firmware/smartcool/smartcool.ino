@@ -6,7 +6,7 @@
 #include <ESP32Servo.h>
 #include <ArduinoJson.h>
 #include <Wire.h>
-#include <LiquidCrystal_I2C.h>
+#include "src/LiquidCrystal_I2C/LiquidCrystal_I2C.h"   // bibliotheque incluse dans le dossier du sketch
 #include "secrets.h"
 
 #ifndef MQTT_TLS
