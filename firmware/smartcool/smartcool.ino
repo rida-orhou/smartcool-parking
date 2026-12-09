@@ -24,7 +24,8 @@ const int LED_V[3] = {26, 25, 33};
 const int PIN_SERVO  = 23;
 const int PIN_RELAIS = 16;
 const int PIN_DHT    = 4;
-const int PIN_IR     = 22;             // sortie OUT du capteur IR (actif a l'etat bas)
+const int PIN_IR        = 22;          // OUT du capteur IR d'ENTREE (actif a l'etat bas)
+const int PIN_IR_SORTIE = 15;          // OUT du capteur IR de SORTIE (actif a l'etat bas)
 const int PIN_SDA    = 21;             // ecran LCD 16x2 I2C
 const int PIN_SCL    = 17;
 
@@ -71,6 +72,8 @@ float vide[3] = {VIDE_MAX_CM, VIDE_MAX_CM, VIDE_MAX_CM};
 uint8_t compteur[3] = {0, 0, 0};       // anti-rebond : 2 lectures identiques avant changement
 bool irAvant = false, irBloque = false, barriereOuverte = false, ventOn = false;
 unsigned long tIrDebut = 0;
+bool irSortieAvant = false, irSortieBloque = false, ouvertePourSortie = false;
+unsigned long tIrSortieDebut = 0;
 float temperature = NAN, humidite = NAN;
 unsigned long tCapt = 0, tTemp = 0, tFermeture = 0, tLcd = 0, tWifi = 0, tMqtt = 0, tDebug = 0;
 bool wifiAnnonce = false;
@@ -132,6 +135,7 @@ void ouvrirBarriere(const char* raison) {
   tFermeture = millis() + OUVERTURE_MS;
   barriere.write(ANGLE_OUVERTE);
   barriereOuverte = true;
+  ouvertePourSortie = (strcmp(raison, "sortie") == 0);
   mqtt.publish("parking/barriere/etat", "ouverte", true);
   Serial.printf("Barriere : ouverte (%s)\n", raison);
 }
@@ -185,7 +189,7 @@ void afficherLcd() {
   if (!lcd) return;
   char l1[17], l2[17];
   int libres = placesLibres();
-  if (barriereOuverte)      snprintf(l1, sizeof(l1), "Bienvenue !     ");
+  if (barriereOuverte)      snprintf(l1, sizeof(l1), ouvertePourSortie ? "Au revoir !     " : "Bienvenue !     ");
   else if (libres == 0)     snprintf(l1, sizeof(l1), "COMPLET  0/3    ");
   else                      snprintf(l1, sizeof(l1), "Libres : %d/3    ", libres);
   if (isnan(temperature))   snprintf(l2, sizeof(l2), "T:--.-C  V:%-3s  ", ventOn ? "ON" : "OFF");
@@ -249,6 +253,7 @@ void setup() {
   }
   relais(false);                         // ventilateur arrete au demarrage
   pinMode(PIN_IR, INPUT_PULLUP);
+  pinMode(PIN_IR_SORTIE, INPUT_PULLUP);
   dht.begin();
   barriere.setPeriodHertz(50);
   barriere.attach(PIN_SERVO, 500, 2400);   // plage d'impulsions du SG90
@@ -263,6 +268,8 @@ void setup() {
   }
   irAvant = (digitalRead(PIN_IR) == LOW);
   tIrDebut = millis();
+  irSortieAvant = (digitalRead(PIN_IR_SORTIE) == LOW);
+  tIrSortieDebut = millis();
 
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
@@ -292,9 +299,7 @@ void loop() {
         etat[i] = occ;
         publierEtat(i);
         Serial.printf("Place %d : %s\n", i + 1, occ ? "occupee" : "libre");
-        // Une place qui se libere = une voiture qui sort : on leve la barriere 5 s
-        // (l'IR est cote entree, il ne voit pas la voiture qui sort)
-        if (!occ) ouvrirBarriere("sortie");
+        // La sortie est detectee par le capteur IR de sortie (plus par la place qui se libere)
       }
       digitalWrite(LED_R[i], etat[i]);
       digitalWrite(LED_V[i], !etat[i]);
@@ -309,13 +314,27 @@ void loop() {
     if (irBrut && !irAvant) {
       Serial.println("IR : vehicule a l'entree");
       mqtt.publish("parking/entree/detection", "1");
-      // Sans broker, decision locale : ouvrir seulement s'il reste une place
-      if (!enLigne) {
-        if (placesLibres() > 0) ouvrirBarriere("entree");
-        else                         Serial.println("Parking complet : barriere reste fermee");
-      }
+      // Decision locale, avec ou sans broker : la barriere ne depend pas du reseau
+      // (Node-RED peut aussi envoyer "ouvrir", sans effet si elle est deja levee)
+      if (placesLibres() > 0) ouvrirBarriere("entree");
+      else                    Serial.println("Parking complet : barriere reste fermee");
     }
     irAvant = irBrut;
+
+    // IR de sortie : une voiture qui sort => on leve toujours la barriere (pas de condition de places)
+    bool irSortie = (digitalRead(PIN_IR_SORTIE) == LOW);
+    if (irSortie && !irSortieAvant) tIrSortieDebut = now;
+    if (!irSortie) irSortieBloque = false;
+    if (irSortie && !irSortieBloque && now - tIrSortieDebut > IR_BLOQUE_MS) {
+      irSortieBloque = true;
+      Serial.println("IR sortie : actif depuis 15 s, capteur ignore (regler son potentiometre)");
+    }
+    if (irSortie && !irSortieAvant) {
+      Serial.println("IR : vehicule a la sortie");
+      mqtt.publish("parking/sortie/detection", "1");
+      ouvrirBarriere("sortie");
+    }
+    irSortieAvant = irSortie;
   }
 
   if (now - tTemp > 5000) {
@@ -338,8 +357,8 @@ void loop() {
 
   if (now - tDebug > 2000) {
     tDebug = now;
-    Serial.printf("[capteurs] d1=%.0f d2=%.0f d3=%.0f cm | IR=%d | T=%.1f H=%.0f | %s\n",
-                  dist[0], dist[1], dist[2], digitalRead(PIN_IR) == LOW,
+    Serial.printf("[capteurs] d1=%.0f d2=%.0f d3=%.0f cm | IR entree=%d sortie=%d | T=%.1f H=%.0f | %s\n",
+                  dist[0], dist[1], dist[2], digitalRead(PIN_IR) == LOW, digitalRead(PIN_IR_SORTIE) == LOW,
                   temperature, humidite, enLigne ? "MQTT" : "hors ligne");
   }
 
