@@ -9,3 +9,5 @@ settings.js
 *.tmp
 .vscode/
 node_modules/
+
+firmware/libs/
