@@ -346,7 +346,7 @@ void loop() {
       doc["temperature"] = t; doc["humidite"] = h;
       char buf[96]; serializeJson(doc, buf);
       mqtt.publish("parking/zone1/temperature", buf);
-      if (!enLigne) {
+      {  // regle locale appliquee avec ou sans broker : T > 27 => ventilateur ON
         if (!ventOn && t > SEUIL_VENT_ON) ventilation(true);
         else if (ventOn && t < SEUIL_VENT_OFF) ventilation(false);
       }
