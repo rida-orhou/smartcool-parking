@@ -198,9 +198,19 @@ void afficherLcd() {
 void gererReseau(unsigned long now) {
   if (WiFi.status() != WL_CONNECTED) {
     wifiAnnonce = false;
-    if (now - tWifi > 15000 || tWifi == 0) {
+    if (now - tWifi > 25000 || tWifi == 0) {
       tWifi = now;
-      Serial.println("WiFi : tentative de connexion...");
+      Serial.printf("WiFi : tentative de connexion a \"%s\" (statut %d)\n", WIFI_SSID, WiFi.status());
+      if (tWifi != now || true) {
+        int n = WiFi.scanNetworks();
+        bool vu = false;
+        for (int k = 0; k < n; k++) if (WiFi.SSID(k) == WIFI_SSID) {
+          vu = true;
+          Serial.printf("  reseau trouve : signal %d dBm, canal %d, securite %d\n",
+                        WiFi.RSSI(k), WiFi.channel(k), (int)WiFi.encryptionType(k));
+        }
+        if (!vu) Serial.printf("  reseau introuvable (%d reseaux visibles)\n", n);
+      }
       WiFi.disconnect();
       WiFi.begin(WIFI_SSID, WIFI_PASS);
     }
@@ -255,6 +265,8 @@ void setup() {
   tIrDebut = millis();
 
   WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  WiFi.setMinSecurity(WIFI_AUTH_WPA_PSK);   // accepte WPA/WPA2/WPA3 (point d'acces de telephone)
 #if MQTT_TLS
   // Heure par NTP : necessaire pour verifier la date de validite du certificat
   configTime(0, 0, "pool.ntp.org", "time.google.com");
